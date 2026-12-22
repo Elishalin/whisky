@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="A cozy 3D Christmas room escape game. Walk around Santa's cabin and the snowy neighbourhood, find the silver bell, reveal the fireplace code, unlock the drawer, and escape with the brass key.">
-<title>Christmas Room Escape — 3D Neighbourhood</title>
+<title>My Little Pony — Christmas Room Escape</title>
 <style>
   :root{
     --bg:#0E1B2C; --panel:#152A42; --panel-2:#1D3856; --line:#2E4D72;
@@ -89,7 +89,7 @@
 <div class="wrap">
 
 <header>
-  <h1>Christmas Room Escape</h1>
+  <h1>My Little Pony — Christmas Room Escape</h1>
   <span class="badge">Escape time: <strong id="timer">00:00</strong></span>
   <span class="badge">Cookies: <strong id="cookieCount">0</strong></span>
   <span class="badge">Location: <strong id="locationBadge">Inside the cabin</strong></span>
@@ -100,12 +100,12 @@
 </header>
 
 <div class="goal">
-  <p><strong>Your mission:</strong> Santa left the cabin door locked! Walk around the cosy cabin and the snowy neighbourhood, solve the puzzles, and find the brass key to escape before midnight.</p>
+  <p><strong>Your mission:</strong> Twilight Sparkle left the Golden Oaks cabin door locked! Walk around the cosy cabin and the pastel neighbourhood, solve the puzzles, and find the brass key to escape before midnight.</p>
   <div class="steps" id="steps">
-    <span class="step current" data-step="0">1 · Find the silver bell</span>
+    <span class="step current" data-step="0">1 · Find the friendship bell</span>
     <span class="step" data-step="1">2 · Hang it &amp; reveal the code</span>
     <span class="step" data-step="2">3 · Unlock the drawer</span>
-    <span class="step" data-step="3">4 · Escape with the brass key</span>
+    <span class="step" data-step="3">4 · Escape with the golden key</span>
   </div>
 </div>
 
@@ -124,8 +124,8 @@
 
 <div class="inventory">
   <span class="inv-title">Inventory</span>
-  <span class="inv-slot" id="inv-bell">Silver bell — not found</span>
-  <span class="inv-slot" id="inv-key">Brass key — not found</span>
+  <span class="inv-slot" id="inv-bell">Friendship bell — not found</span>
+  <span class="inv-slot" id="inv-key">Golden key — not found</span>
 </div>
 </div>
 
@@ -145,7 +145,7 @@
   <div class="win-card">
     <div class="big">★</div>
     <h2>You escaped!</h2>
-    <p>You stepped out into the snowy neighbourhood, sleigh bells ringing in the distance. Merry Christmas!</p>
+    <p>You stepped out into the pastel neighbourhood — Pinkie Pie is already throwing a party!</p>
     <div class="stats">
       <div><strong id="winTime">00:00</strong>escape time</div>
       <div><strong id="winCookies">0</strong>cookies eaten</div>
@@ -161,7 +161,7 @@
 import * as THREE from "three";
 
 const $ = s => document.querySelector(s);
-const CODE = "1225";
+const CODE = "1224";
 const view = $("#viewport");
 
 /* ---------- Renderer / scene / camera ---------- */
@@ -171,7 +171,7 @@ renderer.shadowMap.enabled = true;
 view.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x16283f);
+scene.background = new THREE.Color(0xA8D8F8);
 scene.fog = new THREE.Fog(0x16283f, 18, 42);
 
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 120);
@@ -228,7 +228,7 @@ function codeTexture(){
   const g = c.getContext("2d");
   g.fillStyle = "#FFF3C4"; g.font = "bold 72px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
   g.shadowColor = "#FFB03A"; g.shadowBlur = 24;
-  g.fillText("★  12 · 25  ★", 256, 64);
+  g.fillText("★  12 · 24  ★", 256, 64);
   return new THREE.CanvasTexture(c);
 }
 function gableMesh(wallMat){
@@ -267,7 +267,7 @@ function makeWindow(x, y, z, rotY, glow = 0.9){
 
 /* ---------- Ground, street, path ---------- */
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50),
-  new THREE.MeshStandardMaterial({color:0xE9EEF4, roughness:1}));
+  new THREE.MeshStandardMaterial({color:0xDDEBF7, roughness:1}));
 ground.rotation.x = -Math.PI/2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
 const street = new THREE.Mesh(new THREE.PlaneGeometry(34, 3.4), new THREE.MeshStandardMaterial({color:0x39404E, roughness:1}));
 street.rotation.x = -Math.PI/2; street.position.set(0, 0.005, 10); street.receiveShadow = true; scene.add(street);
@@ -280,7 +280,7 @@ const path = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5), pathMat);
 path.rotation.x = -Math.PI/2; path.position.set(4.3, 0.008, 6.5); path.receiveShadow = true; scene.add(path);
 
 /* ---------- Main house: walls, roof, chimney, porch ---------- */
-const WALL_H = 3.8, wallMat = M(0x8A5A34);
+const WALL_H = 3.8, wallMat = M(0xF5D6E0);
 const backWall = box(10, WALL_H, 0.2, wallMat, 0, WALL_H/2, -4); backWall.castShadow = false; scene.add(backWall);
 const frontWall = box(10, WALL_H, 0.2, wallMat, 0, WALL_H/2, 4); frontWall.castShadow = false; scene.add(frontWall);
 const leftWall = box(0.2, WALL_H, 8, wallMat, -5, WALL_H/2, 0); leftWall.castShadow = false; scene.add(leftWall);
@@ -306,7 +306,7 @@ const rug = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), new THREE.MeshStan
 rug.rotation.x = -Math.PI/2; rug.position.set(-0.4, 0.01, -1); rug.receiveShadow = true; scene.add(rug);
 
 /* Garland along back wall */
-const garlandColors = [0xC73E3E, 0xE8B64C, 0x2E7D4F, 0x7AA7D9];
+const garlandColors = [0xFF9EBB, 0xFFD166, 0x8FE388, 0x7EC8E3, 0xB388FF];
 for (let i = 0; i < 18; i++){
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10),
     new THREE.MeshStandardMaterial({color: garlandColors[i % 4], emissive: garlandColors[i % 4], emissiveIntensity:.7}));
@@ -482,9 +482,9 @@ function makeHouse(x, z, rotY, wallColor, roofColor){
   scene.add(g);
   return g;
 }
-makeHouse(-11.5, -1, 0.12, 0xB08A63, 0x4A2E35);
-makeHouse(11.5, 0.5, -0.1, 0xA9805C, 0x3E4A5E);
-makeHouse(-5.5, 15.5, Math.PI, 0x9A7A5A, 0x5A3B2A);
+makeHouse(-11.5, -1, 0.12, 0xF2C6DE, 0xB388FF);
+makeHouse(11.5, 0.5, -0.1, 0xAEE3F5, 0xF48FB1);
+makeHouse(-5.5, 15.5, Math.PI, 0xFFF0B3, 0x7EC8E3);
 
 function makePine(x, z, s = 1){
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
@@ -549,6 +549,59 @@ for (let i = 0; i < 400; i++){
 starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
 scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xFFFFFF, size:0.12, transparent:true, opacity:.8})));
 
+
+/* ---------- My Little Pony sky decor & ponies ---------- */
+const ponies = [];
+function makeCloud(x, y, z, s = 1){
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
+  const mat = new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:1, emissive:0xFFFFFF, emissiveIntensity:.25});
+  [[0,0,0,1.1],[1.1,-0.1,0,0.8],[-1.1,-0.1,0,0.85],[0.4,0.45,0,0.7],[-0.5,0.4,0,0.6]].forEach(([dx,dy,dz,r]) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), mat);
+    puff.position.set(dx, dy, dz); puff.scale.y = 0.65; g.add(puff);
+  });
+  scene.add(g);
+}
+makeCloud(-12, 9, -14, 1.6); makeCloud(10, 11, -16, 2); makeCloud(-6, 12, 6, 1.3);
+makeCloud(14, 9.5, 8, 1.4); makeCloud(2, 13, -20, 1.8);
+[0xFF6B6B, 0xFFA94D, 0xFFD93D, 0x6BCB77, 0x4D96FF, 0xB983FF].forEach((col, i) => {
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(11 + i * 0.35, 0.16, 8, 40, Math.PI),
+    new THREE.MeshBasicMaterial({color: col, transparent:true, opacity:.75}));
+  arc.position.set(-6, 0.5, -20); scene.add(arc);
+});
+function makePony(x, z, rotY, bodyColor, maneColor, name, action){
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; g.userData.baseRot = rotY;
+  const bodyMat = M(bodyColor, {roughness:.55});
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 16), bodyMat);
+  body.scale.set(1.25, 0.9, 0.85); body.position.set(0, 0.85, 0); body.castShadow = true; g.add(body);
+  const neck = cyl(0.13, 0.16, 0.5, bodyMat, 0, 1.25, 0.42); neck.rotation.x = -0.5; g.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 14), bodyMat);
+  head.position.set(0, 1.5, 0.62); head.castShadow = true; g.add(head);
+  const muzzle = cyl(0.12, 0.15, 0.22, M(0xFFF0E0, {roughness:.5}), 0, 1.42, 0.88);
+  muzzle.rotation.x = Math.PI/2.3; g.add(muzzle);
+  [-0.14, 0.14].forEach(dx => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.18, 8), bodyMat);
+    ear.position.set(dx, 1.78, 0.55); g.add(ear);
+  });
+  const maneMat = M(maneColor, {roughness:.6});
+  const maneTop = box(0.34, 0.22, 0.5, maneMat, 0, 1.62, 0.48); maneTop.rotation.x = -0.35; g.add(maneTop);
+  const maneNeck = box(0.3, 0.55, 0.18, maneMat, 0, 1.2, 0.32); maneNeck.rotation.x = -0.3; g.add(maneNeck);
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 10), maneMat);
+  tail.position.set(0, 0.95, -0.62); tail.rotation.x = 2.4; g.add(tail);
+  [[-0.22, 0.3], [0.22, 0.3], [-0.22, -0.3], [0.22, -0.3]].forEach(([dx, dz]) =>
+    g.add(cyl(0.06, 0.05, 0.6, M(0xFFF0E0, {roughness:.5}), dx, 0.3, dz)));
+  const mark = new THREE.Mesh(new THREE.CircleGeometry(0.1, 16), new THREE.MeshBasicMaterial({color: maneColor}));
+  mark.position.set(0.53, 0.88, 0); mark.rotation.y = Math.PI/2; g.add(mark);
+  if (action){
+    const hit = box(1.2, 1.7, 1.2, new THREE.MeshBasicMaterial({visible:false}), 0, 0.9, 0);
+    makeClickable(hit, action, name); g.add(hit);
+  }
+  scene.add(g); ponies.push(g);
+  return g;
+}
+makePony(2.2, 5.6, Math.PI, 0xFFB6D9, 0xFF6FB5, "Pinkie Pie", "pony");
+makePony(-3.2, 6.6, Math.PI * 0.85, 0x7EC8E3, 0xFFD166, "Rainbow Dash");
+makePony(6.2, 5.8, -Math.PI * 0.8, 0xB388FF, 0x7B4FE0, "Twilight Sparkle");
+
 /* Falling snow */
 const SNOW_N = 400;
 const snowGeo = new THREE.BufferGeometry();
@@ -588,8 +641,8 @@ function resetGame(fresh){
   state = { stage:0, bell:false, bellHung:false, key:false, cookies:0, won:false, padEntry:"", drawerOpen:false, doorOpen:false, stockingTouched:false };
   startTime = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
   $("#cookieCount").textContent = "0";
-  const b = $("#inv-bell"); b.className = "inv-slot"; b.textContent = "Silver bell — not found";
-  const k = $("#inv-key"); k.className = "inv-slot"; k.textContent = "Brass key — not found";
+  const b = $("#inv-bell"); b.className = "inv-slot"; b.textContent = "Friendship bell — not found";
+  const k = $("#inv-key"); k.className = "inv-slot"; k.textContent = "Golden key — not found";
   flames.visible = false; codeSprite.visible = false; mantelBell.visible = false;
   drawer.position.z = 0.3; doorPivot.rotation.y = 0; doorwayGlow.material.opacity = 0;
   stocking.traverse(o => { if (o.isMesh && o !== stockingHit) { o.material.opacity = 1; o.material.transparent = false; } });
@@ -609,9 +662,9 @@ function resetGame(fresh){
     if (typeof restored.pitch === "number") player.pitch = restored.pitch;
     if (typeof restored.inside === "boolean") player.inside = restored.inside;
     $("#cookieCount").textContent = state.cookies;
-    if (state.bell){ const bb = $("#inv-bell"); bb.className = "inv-slot filled"; bb.textContent = "Silver bell — found!"; }
+    if (state.bell){ const bb = $("#inv-bell"); bb.className = "inv-slot filled"; bb.textContent = "Friendship bell — found!"; }
     if (state.bellHung){ mantelBell.visible = true; flames.visible = true; codeSprite.visible = true; }
-    if (state.key){ const kk = $("#inv-key"); kk.className = "inv-slot filled"; kk.textContent = "Brass key — found!"; }
+    if (state.key){ const kk = $("#inv-key"); kk.className = "inv-slot filled"; kk.textContent = "Golden key — found!"; }
     if (state.drawerOpen) drawer.position.z = 0.75;
     if (state.doorOpen){ doorPivot.rotation.y = 1.9; doorwayGlow.material.opacity = 0.9; }
     if (state.stockingTouched) stocking.traverse(o => { if (o.isMesh && o !== stockingHit) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .35; } });
@@ -667,9 +720,9 @@ function act(action){
     case "tree":
       if (state.bell) return showToast("The tree is decorated — you already found the silver bell here.");
       state.bell = true; state.stage = Math.max(state.stage, 1);
-      const b = $("#inv-bell"); b.className = "inv-slot filled"; b.textContent = "Silver bell — found!";
+      const b = $("#inv-bell"); b.className = "inv-slot filled"; b.textContent = "Friendship bell — found!";
       chime([880, 1320]);
-      showToast("You found a silver bell under the tree! A note on the ornament reads: hang the bell on the fireplace mantel.", 4200);
+      showToast("You found a friendship bell under the tree! A note on the ornament reads: hang the bell on the fireplace mantel.", 4200);
       break;
     case "stocking":
       state.stockingTouched = true;
@@ -677,12 +730,12 @@ function act(action){
       showToast("Inside the stocking: a candy cane and a note — the code is carved above the fireplace… if the fire is lit.", 4200);
       break;
     case "fire":
-      if (state.bellHung) return showToast("The fire crackles merrily. The code 12 · 25 glows above the mantel.");
+      if (state.bellHung) return showToast("The fire crackles merrily. The code 12 · 24 glows above the mantel.");
       if (!state.bell) return showToast("Cold ashes. The mantel feels empty — something should hang here.");
       state.bellHung = true; state.stage = Math.max(state.stage, 2);
       mantelBell.visible = true; flames.visible = true; codeSprite.visible = true;
       chime([523, 659, 784]);
-      showToast("The bell rings once… the fire catches, and a code glows above the mantel: 12 · 25!", 4200);
+      showToast("The bell rings once… the fire catches, and a code glows above the mantel: 12 · 24!", 4200);
       break;
     case "desk":
       if (state.key) return showToast("The drawer is open — the brass key is already in your pocket.");
@@ -700,13 +753,16 @@ function act(action){
       if (state.cookies >= 3) return showToast("The jar is empty — but you had three wonderful cookies!");
       state.cookies++; $("#cookieCount").textContent = state.cookies;
       chime([660, 880]);
-      showToast(state.cookies === 3 ? "Third cookie! Santa would approve. Keep going!" : `Yum! Cookie #${state.cookies} — Santa left plenty, but the key comes first.`);
+      showToast(state.cookies === 3 ? "Third cookie! Pinkie Pie would approve. Keep going!" : `Yum! Cookie #${state.cookies} — Santa left plenty, but the key comes first.`);
+      break;
+    case "pony":
+      showToast("Pinkie Pie: It's party time! The friendship bell should be under the tree — go find it!");
       break;
     case "window":
       showToast("Snow is falling outside. Somewhere in the dark, sleigh bells are ringing…");
       break;
     case "books":
-      showToast("A dog-eared book: Christmas Day falls on the 25th of December — the merriest date of all.");
+      showToast("A dog-eared book: Hearth's Warming Eve falls on the 24th of December — the merriest night of all!");
       break;
   }
   updateSteps();
@@ -716,7 +772,7 @@ $("#hintBtn").addEventListener("click", () => {
   if (state.won) return showToast("You're free! Play again for a faster time.");
   if (!state.bell) return showToast("Hint: search the Christmas tree — something shiny is hidden under it.");
   if (!state.bellHung) return showToast("Hint: hang the silver bell on the fireplace mantel to light the fire.");
-  if (!state.key) return showToast("Hint: the glowing code above the fireplace is the drawer lock code — try 1-2-2-5.");
+  if (!state.key) return showToast("Hint: the glowing code above the fireplace is the drawer lock code — try 1-2-2-4.");
   if (!state.doorOpen) return showToast("Hint: use the brass key on the front door, then walk through it.");
   return showToast("Hint: walk through the open door to escape!");
 });
@@ -744,7 +800,7 @@ function checkPad(){
   if (state.padEntry === CODE){
     state.key = true; state.stage = Math.max(state.stage, 3); state.drawerOpen = true;
     $("#keypadModal").hidden = true;
-    const k = $("#inv-key"); k.className = "inv-slot filled"; k.textContent = "Brass key — found!";
+    const k = $("#inv-key"); k.className = "inv-slot filled"; k.textContent = "Golden key — found!";
     chime([523, 659, 784, 1047]);
     showToast("Click! The drawer slides open — inside is a golden brass key! Now, the front door…", 4200);
   } else {
@@ -764,7 +820,7 @@ function win(){
   saveProgress();
   chime([523, 659, 784, 1047, 784, 1047]);
   setTimeout(() => { $("#winOverlay").hidden = false; }, 900);
-  showToast("You stepped outside into the snowy neighbourhood!", 3200);
+  showToast("You stepped outside into the pastel neighbourhood!", 3200);
 }
 
 /* ---------- First-person controls ---------- */
@@ -881,6 +937,7 @@ function animate(){
   camera.rotation.set(player.pitch, player.yaw, 0);
 
   star.rotation.y += 0.01;
+  ponies.forEach((p, i) => { p.position.y = Math.sin(t * 2 + i * 1.7) * 0.04; p.rotation.y = p.userData.baseRot + Math.sin(t * 0.7 + i) * 0.08; });
   if (flames.visible){
     fireLight.intensity = 18 + Math.sin(t * 11) * 4 + Math.sin(t * 23 + 1.3) * 3;
     flames.children.forEach((f, i) => { f.scale.y = 1 + Math.sin(t * 9 + i * 1.7) * 0.12; });
