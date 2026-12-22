@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A cozy 3D Christmas room escape game. Walk around Santa's cabin and the snowy neighbourhood, find the silver bell, reveal the fireplace code, unlock the drawer, and escape with the brass key.">
+<title>Christmas Room Escape — 3D Neighbourhood</title>
+<style>
+  :root{
+    --bg:#0E1B2C; --panel:#152A42; --panel-2:#1D3856; --line:#2E4D72;
+    --fg:#F5EFE0; --muted:#A9BFD6; --gold:#E8B64C; --green:#2E7D4F; --cream:#FBF3DF;
+    --font:"Georgia","Times New Roman",serif;
+    --font-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 16px}
+  h1,h2{font-family:var(--font);margin:0}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  header h1{font-size:clamp(1.4rem,3.5vw,2.1rem);color:var(--cream)}
+  .badge{font-size:.85rem;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted)}
+  .badge strong{color:var(--gold);font-variant-numeric:tabular-nums}
+  .header-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:0;border-radius:999px;padding:10px 20px;font-weight:700}
+  .btn-gold{background:var(--gold);color:#2A1E05}
+  .btn-gold:hover{filter:brightness(1.1)}
+  .btn-ghost{background:var(--panel);color:var(--fg);border:1px solid var(--line)}
+  .goal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+  .goal p{margin:0;color:var(--muted)}
+  .goal strong{color:var(--gold)}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .step{font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--muted)}
+  .step.done{background:var(--green);border-color:var(--green);color:#fff}
+  .step.current{background:var(--gold);border-color:var(--gold);color:#2A1E05;font-weight:700}
+  #viewport{position:relative;width:100%;height:calc(100vh - 260px);min-height:360px;border-radius:18px;overflow:hidden;
+    border:3px solid #6B4423;box-shadow:0 20px 50px rgba(0,0,0,.5);touch-action:none}
+  #viewport canvas{display:block}
+  .hint-bar{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(10,20,35,.75);border:1px solid var(--line);
+    border-radius:10px;padding:8px 14px;font-size:.85rem;color:var(--muted);pointer-events:none}
+  .crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.85);box-shadow:0 0 6px rgba(0,0,0,.6);z-index:4;pointer-events:none}
+  .center-label{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);z-index:4;pointer-events:none;
+    background:rgba(10,20,35,.8);border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:5px 14px;
+    font-size:.85rem;font-weight:700;white-space:nowrap}
+  #fade{position:absolute;inset:0;background:#05090F;opacity:0;pointer-events:none;transition:opacity .45s;z-index:10}
+  .dpad{position:absolute;right:14px;bottom:52px;z-index:6;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:6px}
+  .dpad button{background:rgba(21,42,66,.85);border:1px solid var(--line);color:var(--fg);border-radius:14px;font-size:1.3rem}
+  .dpad .up{grid-area:1/2}.dpad .left{grid-area:2/1}.dpad .right{grid-area:2/3}.dpad .down{grid-area:3/2}
+  @media (pointer:coarse){.dpad{display:grid}}
+  .inventory{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:12px 16px;margin-top:12px}
+  .inventory .inv-title{font-weight:700;color:var(--muted)}
+  .inv-slot{border:2px dashed var(--line);border-radius:12px;padding:8px 14px;color:var(--muted);font-size:.9rem}
+  .inv-slot.filled{border-style:solid;border-color:var(--gold);background:var(--panel-2);color:var(--fg);font-weight:700}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--cream);color:#2A2416;
+    padding:14px 22px;border-radius:999px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;
+    transition:opacity .3s,transform .3s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:70;padding:16px}
+  .keypad{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(320px,92vw);text-align:center}
+  .keypad h2{font-size:1.3rem;margin-bottom:6px}
+  .keypad p{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+  .display{background:#0B1420;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:1.6rem;
+    letter-spacing:.4em;font-variant-numeric:tabular-nums;min-height:56px;margin-bottom:14px}
+  .display.shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pad button{background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:14px 0;font-size:1.15rem;font-weight:700}
+  .pad button:hover{border-color:var(--gold)}
+  .pad .clear{color:var(--muted)}
+  .win{position:fixed;inset:0;background:rgba(10,20,35,.85);display:grid;place-items:center;z-index:80;padding:16px}
+  .win-card{background:var(--panel);border:2px solid var(--gold);border-radius:22px;padding:36px 30px;text-align:center;max-width:480px;width:100%}
+  .win-card .big{font-size:4rem;color:var(--gold);line-height:1}
+  .win-card h2{font-size:2rem;color:var(--cream);margin:10px 0}
+  .win-card p{color:var(--muted)}
+  .win-card .stats{display:flex;gap:14px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+  .win-card .stats div{background:var(--panel-2);border-radius:12px;padding:10px 18px}
+  .win-card .stats strong{display:block;font-size:1.3rem;color:var(--gold)}
+  [hidden]{display:none!important}
+  @media (max-width:640px){#viewport{height:calc(100vh - 330px)}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Christmas Room Escape</h1>
+  <span class="badge">Escape time: <strong id="timer">00:00</strong></span>
+  <span class="badge">Cookies: <strong id="cookieCount">0</strong></span>
+  <span class="badge">Location: <strong id="locationBadge">Inside the cabin</strong></span>
+  <div class="header-actions">
+    <button class="btn btn-ghost" id="hintBtn" type="button">Hint</button>
+    <button class="btn btn-gold" id="resetBtn" type="button">Restart</button>
+  </div>
+</header>
+
+<div class="goal">
+  <p><strong>Your mission:</strong> Santa left the cabin door locked! Walk around the cosy cabin and the snowy neighbourhood, solve the puzzles, and find the brass key to escape before midnight.</p>
+  <div class="steps" id="steps">
+    <span class="step current" data-step="0">1 · Find the silver bell</span>
+    <span class="step" data-step="1">2 · Hang it &amp; reveal the code</span>
+    <span class="step" data-step="2">3 · Unlock the drawer</span>
+    <span class="step" data-step="3">4 · Escape with the brass key</span>
+  </div>
+</div>
+
+<div id="viewport">
+  <div class="crosshair"></div>
+  <div class="center-label" id="centerLabel" hidden></div>
+  <div class="hint-bar">Drag to look around · WASD / arrow keys to walk · Click to interact · Shift to hurry</div>
+  <div class="dpad">
+    <button class="up" type="button" data-dir="up" aria-label="Walk forward">▲</button>
+    <button class="left" type="button" data-dir="left" aria-label="Walk left">◀</button>
+    <button class="right" type="button" data-dir="right" aria-label="Walk right">▶</button>
+    <button class="down" type="button" data-dir="down" aria-label="Walk backward">▼</button>
+  </div>
+  <div id="fade"></div>
+</div>
+
+<div class="inventory">
+  <span class="inv-title">Inventory</span>
+  <span class="inv-slot" id="inv-bell">Silver bell — not found</span>
+  <span class="inv-slot" id="inv-key">Brass key — not found</span>
+</div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="keypadModal" hidden>
+  <div class="keypad" role="dialog" aria-modal="true" aria-label="Drawer keypad">
+    <h2>Drawer Lock</h2>
+    <p>Enter the 4-digit code carved above the fireplace.</p>
+    <div class="display" id="padDisplay">––––</div>
+    <div class="pad" id="pad"></div>
+    <p style="margin-top:14px;margin-bottom:0"><button class="btn btn-ghost" id="padCancel" type="button">Cancel</button></p>
+  </div>
+</div>
+
+<div class="win" id="winOverlay" hidden>
+  <div class="win-card">
+    <div class="big">★</div>
+    <h2>You escaped!</h2>
+    <p>You stepped out into the snowy neighbourhood, sleigh bells ringing in the distance. Merry Christmas!</p>
+    <div class="stats">
+      <div><strong id="winTime">00:00</strong>escape time</div>
+      <div><strong id="winCookies">0</strong>cookies eaten</div>
+    </div>
+    <button class="btn btn-gold" id="playAgain" type="button">Play again</button>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const $ = s => document.querySelector(s);
+const CODE = "1225";
+const view = $("#viewport");
+
+/* ---------- Renderer / scene / camera ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+view.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x16283f);
+scene.fog = new THREE.Fog(0x16283f, 18, 42);
+
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 120);
+camera.rotation.order = "YXZ";
+
+/* First-person state */
+const player = { pos: new THREE.Vector3(4.3, 0, 2.2), yaw: Math.PI, pitch: 0, inside: true };
+const EYE = 1.62;
+
+/* ---------- Lights ---------- */
+scene.add(new THREE.AmbientLight(0xfff2d8, 0.5));
+const moonLight = new THREE.DirectionalLight(0xbcd6ff, 0.65);
+moonLight.position.set(-8, 12, 6); moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(2048, 2048);
+moonLight.shadow.camera.left = -14; moonLight.shadow.camera.right = 14;
+moonLight.shadow.camera.top = 14; moonLight.shadow.camera.bottom = -14;
+scene.add(moonLight);
+const warmIn = new THREE.PointLight(0xffd9a0, 22, 12, 1.8);
+warmIn.position.set(0, 3.4, 0); scene.add(warmIn);
+const fireLight = new THREE.PointLight(0xff8c42, 0, 7, 1.8);
+fireLight.position.set(-0.4, 1.1, -3.2); scene.add(fireLight);
+const porchLight = new THREE.PointLight(0xffc94d, 8, 6, 1.8);
+porchLight.position.set(4.3, 2.4, 4.9); scene.add(porchLight);
+
+/* ---------- Helpers ---------- */
+const M = (color, opts={}) => new THREE.MeshStandardMaterial({color, roughness:.85, metalness:.05, ...opts});
+const box = (w,h,d,mat,x=0,y=0,z=0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; return m; };
+const cyl = (rt,rb,h,mat,x=0,y=0,z=0,seg=20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; return m; };
+let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function woodTexture(){
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#7C5228"; g.fillRect(0,0,256,256);
+  for (let y = 0; y < 256; y += 32){
+    g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, y, 256, 2);
+    g.fillStyle = "rgba(255,220,170,.06)"; g.fillRect(0, y+2, 256, 10);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3,3);
+  return tex;
+}
+function rugTexture(){
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#7A1F1F"; g.fillRect(0,0,256,256);
+  g.strokeStyle = "#C73E3E"; g.lineWidth = 14;
+  [118, 96, 74, 52].forEach(r => { g.beginPath(); g.arc(128,128,r,0,Math.PI*2); g.stroke(); });
+  g.fillStyle = "#E8B64C"; g.beginPath(); g.arc(128,128,20,0,Math.PI*2); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+function codeTexture(){
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+  const g = c.getContext("2d");
+  g.fillStyle = "#FFF3C4"; g.font = "bold 72px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.shadowColor = "#FFB03A"; g.shadowBlur = 24;
+  g.fillText("★  12 · 25  ★", 256, 64);
+  return new THREE.CanvasTexture(c);
+}
+function gableMesh(wallMat){
+  // Triangle prism: base width 8.8 (z), height 1.6 above y=3.8, thickness 0.2
+  const shape = new THREE.Shape();
+  shape.moveTo(-4.4, 3.8); shape.lineTo(4.4, 3.8); shape.lineTo(0, 5.4); shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {depth:0.2, bevelEnabled:false});
+  const mesh = new THREE.Mesh(geo, wallMat);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+function roofSlopes(wallMat){
+  const grp = new THREE.Group();
+  const slopeMat = M(0x5A3B2A, {roughness:.9});
+  const front = box(11, 0.15, 4.8, slopeMat, 0, 4.6, 2.2); front.rotation.x = 0.35;
+  const back = box(11, 0.15, 4.8, slopeMat, 0, 4.6, -2.2); back.rotation.x = -0.35;
+  grp.add(front, back);
+  const ridge = cyl(0.07, 0.07, 11, M(0x4A2E17), 0, 5.42, 0); ridge.rotation.z = Math.PI/2; grp.add(ridge);
+  return grp;
+}
+function makeWindow(x, y, z, rotY, glow = 0.9){
+  const grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = rotY;
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.1),
+    new THREE.MeshStandardMaterial({color:0xFFD98A, emissive:0xFFB03A, emissiveIntensity:glow, roughness:.3}));
+  glass.material.side = THREE.DoubleSide;
+  grp.add(glass);
+  const frame = M(0x4A2E17);
+  grp.add(box(1.06, 0.09, 0.12, frame, 0, 0.6, 0));
+  grp.add(box(1.06, 0.09, 0.12, frame, 0, -0.6, 0));
+  grp.add(box(0.09, 1.29, 0.12, frame, -0.53, 0, 0));
+  grp.add(box(0.09, 1.29, 0.12, frame, 0.53, 0, 0));
+  grp.add(box(0.07, 1.1, 0.12, frame, 0, 0, 0));
+  grp.add(box(1.06, 0.07, 0.12, frame, 0, 0, 0));
+  return grp;
+}
+
+/* ---------- Ground, street, path ---------- */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50),
+  new THREE.MeshStandardMaterial({color:0xE9EEF4, roughness:1}));
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+const street = new THREE.Mesh(new THREE.PlaneGeometry(34, 3.4), new THREE.MeshStandardMaterial({color:0x39404E, roughness:1}));
+street.rotation.x = -Math.PI/2; street.position.set(0, 0.005, 10); street.receiveShadow = true; scene.add(street);
+for (let i = -4; i <= 4; i++){
+  const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.14), new THREE.MeshBasicMaterial({color:0xD8DCE2}));
+  dash.rotation.x = -Math.PI/2; dash.position.set(i * 3.6, 0.012, 10); scene.add(dash);
+}
+const pathMat = new THREE.MeshStandardMaterial({color:0x9B8B76, roughness:1});
+const path = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5), pathMat);
+path.rotation.x = -Math.PI/2; path.position.set(4.3, 0.008, 6.5); path.receiveShadow = true; scene.add(path);
+
+/* ---------- Main house: walls, roof, chimney, porch ---------- */
+const WALL_H = 3.8, wallMat = M(0x8A5A34);
+const backWall = box(10, WALL_H, 0.2, wallMat, 0, WALL_H/2, -4); backWall.castShadow = false; scene.add(backWall);
+const frontWall = box(10, WALL_H, 0.2, wallMat, 0, WALL_H/2, 4); frontWall.castShadow = false; scene.add(frontWall);
+const leftWall = box(0.2, WALL_H, 8, wallMat, -5, WALL_H/2, 0); leftWall.castShadow = false; scene.add(leftWall);
+const rightWall = box(0.2, WALL_H, 8, wallMat, 5, WALL_H/2, 0); rightWall.castShadow = false; scene.add(rightWall);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshStandardMaterial({map: woodTexture(), roughness:.9}));
+floor.rotation.x = -Math.PI/2; floor.position.y = 0; floor.receiveShadow = true; scene.add(floor);
+scene.add(roofSlopes());
+[-5, 5].forEach(x => {
+  const g = gableMesh(wallMat);
+  g.rotation.y = Math.PI/2; g.position.set(x - 0.1, 0, 0); scene.add(g);
+});
+const chimney = box(0.7, 2.2, 0.7, M(0x9A8F85, {roughness:.95}), 1.2, 4.6, -1.5); scene.add(chimney);
+chimney.add(box(0.9, 0.12, 0.9, M(0x7A7268), 0, 1.1, 0));
+const porch = box(2.2, 0.12, 1.2, M(0x6B4423), 4.3, 0.06, 4.6); scene.add(porch);
+[-0.9, 0.9].forEach(dx => scene.add(cyl(0.06, 0.06, 2.3, M(0x4A2E17), 4.3 + dx, 1.2, 5.1)));
+const porchRoof = box(2.4, 0.1, 1.4, M(0x5A3B2A), 4.3, 2.45, 4.9); porchRoof.rotation.x = 0.12; scene.add(porchRoof);
+/* Front windows (lit, cosy) */
+scene.add(makeWindow(-3.2, 1.9, 4.06, 0));
+scene.add(makeWindow(1.6, 1.9, 4.06, 0));
+scene.add(makeWindow(-3.2, 1.9, 3.94, Math.PI));
+
+const rug = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), new THREE.MeshStandardMaterial({map: rugTexture(), roughness:1}));
+rug.rotation.x = -Math.PI/2; rug.position.set(-0.4, 0.01, -1); rug.receiveShadow = true; scene.add(rug);
+
+/* Garland along back wall */
+const garlandColors = [0xC73E3E, 0xE8B64C, 0x2E7D4F, 0x7AA7D9];
+for (let i = 0; i < 18; i++){
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10),
+    new THREE.MeshStandardMaterial({color: garlandColors[i % 4], emissive: garlandColors[i % 4], emissiveIntensity:.7}));
+  bulb.position.set(-4.6 + i * 0.54, 3.62 - Math.abs(Math.sin(i)) * 0.12, -3.88);
+  scene.add(bulb);
+}
+
+/* ---------- Clickables ---------- */
+const clickables = [];
+function makeClickable(mesh, action, label){
+  mesh.userData.action = action; mesh.userData.label = label;
+  mesh.userData.baseEmissive = mesh.material.emissive ? mesh.material.emissive.getHex() : 0;
+  mesh.userData.baseIntensity = mesh.material.emissiveIntensity ?? 0;
+  clickables.push(mesh);
+  return mesh;
+}
+function setHover(mesh, on){
+  if (!mesh || !mesh.material.emissive) return;
+  mesh.material.emissive.setHex(on ? 0xE8B64C : mesh.userData.baseEmissive);
+  mesh.material.emissiveIntensity = on ? 0.55 : mesh.userData.baseIntensity;
+}
+
+/* ---------- Christmas tree ---------- */
+const tree = new THREE.Group(); tree.position.set(-3.7, 0, -3.3); tree.scale.setScalar(0.9); scene.add(tree);
+tree.add(cyl(0.14, 0.18, 0.6, M(0x5E3C1D), 0, 0.3, 0));
+[[1.35, 1.9, 1.35], [1.05, 1.6, 2.1], [0.7, 1.3, 2.8]].forEach(([r, h, y], i) => {
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 24), M([0x256B43, 0x2E7D4F, 0x35A05E][i]));
+  cone.position.y = y; cone.castShadow = true; tree.add(cone);
+});
+const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.16),
+  new THREE.MeshStandardMaterial({color:0xE8B64C, emissive:0xE8B64C, emissiveIntensity:.9, metalness:.6, roughness:.3}));
+star.position.y = 3.75; tree.add(star);
+const ornColors = [0xC73E3E, 0xE8B64C, 0x7AA7D9, 0xFBF3DF];
+for (let i = 0; i < 16; i++){
+  const tier = i % 3, baseY = [1.5, 2.3, 3.0][tier], rad = [1.15, 0.9, 0.55][tier];
+  const ang = rnd() * Math.PI * 2, hFrac = rnd() * 0.7;
+  const orn = new THREE.Mesh(new THREE.SphereGeometry(0.06 + rnd()*0.03, 10, 10),
+    new THREE.MeshStandardMaterial({color: ornColors[i % 4], emissive: ornColors[i % 4], emissiveIntensity:.25, metalness:.5, roughness:.3}));
+  orn.position.set(Math.cos(ang) * rad * (1 - hFrac*0.6), baseY + hFrac*0.7, Math.sin(ang) * rad * (1 - hFrac*0.6));
+  tree.add(orn);
+}
+const treeHit = box(2.2, 3.4, 2.2, new THREE.MeshBasicMaterial({visible:false}), 0, 1.7, 0);
+makeClickable(treeHit, "tree", "Christmas tree"); tree.add(treeHit);
+[0xC73E3E, 0x2E7D4F, 0x7AA7D9].forEach((col, i) => {
+  const g = box(0.42, 0.32, 0.42, M(col), -0.7 + i * 0.7, 0.16, 1.0);
+  g.add(box(0.44, 0.34, 0.08, M(0xE8B64C), 0, 0, 0));
+  tree.add(g);
+});
+
+/* ---------- Fireplace ---------- */
+const fireGroup = new THREE.Group(); fireGroup.position.set(-0.4, 0, -3.8); scene.add(fireGroup);
+fireGroup.add(box(2.7, 2.3, 0.5, M(0x9A8F85, {roughness:.95}), 0, 1.15, 0));
+fireGroup.add(box(3.1, 0.12, 0.8, M(0x6B4423), 0, 2.36, 0.12));
+fireGroup.add(box(1.5, 1.1, 0.1, M(0x1A120B), 0, 0.55, 0.27));
+const log1 = cyl(0.09, 0.09, 0.8, M(0x5E3C1D), -0.25, 0.12, 0.3); log1.rotation.z = Math.PI/2; fireGroup.add(log1);
+const log2 = cyl(0.09, 0.09, 0.8, M(0x7C5228), 0.25, 0.12, 0.3); log2.rotation.x = Math.PI/2; fireGroup.add(log2);
+const flames = new THREE.Group(); flames.position.set(0, 0.18, 0.3); flames.visible = false; fireGroup.add(flames);
+const flameMat = new THREE.MeshStandardMaterial({color:0xFF8C42, emissive:0xFFB03A, emissiveIntensity:2.2, transparent:true, opacity:.92});
+[[-0.18, .38, .2], [0, .55, .26], [0.18, .36, .18]].forEach(([x, h, r]) => {
+  const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 12), flameMat);
+  f.position.set(x, h/2, 0); flames.add(f);
+});
+const codeSprite = new THREE.Sprite(new THREE.SpriteMaterial({map: codeTexture(), transparent:true, depthTest:false}));
+codeSprite.scale.set(2.2, 0.55, 1); codeSprite.position.set(0, 1.85, 0.45); codeSprite.visible = false;
+fireGroup.add(codeSprite);
+const mantelBell = new THREE.Group(); mantelBell.position.set(-0.9, 2.52, 0.15); mantelBell.visible = false;
+const bellBody = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12),
+  new THREE.MeshStandardMaterial({color:0xE8B64C, metalness:.85, roughness:.25}));
+bellBody.scale.y = 1.25; mantelBell.add(bellBody);
+const bellTop = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.02, 8, 16), bellBody.material);
+bellTop.position.y = 0.12; mantelBell.add(bellTop);
+fireGroup.add(mantelBell);
+const fireHit = box(2.7, 2.4, 0.6, new THREE.MeshBasicMaterial({visible:false}), 0, 1.2, 0.1);
+makeClickable(fireHit, "fire", "Fireplace"); fireGroup.add(fireHit);
+
+/* Stocking on mantel */
+const stocking = new THREE.Group(); stocking.position.set(0.9, 2.42, 0.12); fireGroup.add(stocking);
+const sockLeg = box(0.22, 0.42, 0.14, M(0xC73E3E), 0, 0, 0); sockLeg.rotation.z = 0.25; stocking.add(sockLeg);
+const sockFoot = box(0.34, 0.16, 0.16, M(0xC73E3E), 0.12, -0.26, 0); sockFoot.rotation.z = 0.15; stocking.add(sockFoot);
+stocking.add(box(0.26, 0.12, 0.18, M(0xFBF3DF), 0.02, 0.22, 0));
+const stockingHit = box(0.5, 0.6, 0.3, new THREE.MeshBasicMaterial({visible:false}), 0, 0, 0);
+makeClickable(stockingHit, "stocking", "Stocking"); stocking.add(stockingHit);
+
+/* ---------- Desk & drawer ---------- */
+const desk = new THREE.Group(); desk.position.set(2.4, 0, -3.55); scene.add(desk);
+desk.add(box(1.9, 0.08, 0.9, M(0x6B4423), 0, 0.78, 0.25));
+[[-0.85, -0.15], [0.85, -0.15], [-0.85, 0.6], [0.85, 0.6]].forEach(([x, z]) => desk.add(box(0.09, 0.78, 0.09, M(0x4A2E17), x, 0.39, z)));
+const drawer = new THREE.Group(); drawer.position.set(0, 0.42, 0.3); desk.add(drawer);
+drawer.add(box(1.5, 0.55, 0.08, M(0x7C5228), 0, 0, 0));
+drawer.add(box(0.34, 0.09, 0.05, M(0xE8B64C, {metalness:.7, roughness:.35}), 0, 0, 0.06));
+const drawerHit = box(1.5, 0.55, 0.2, new THREE.MeshBasicMaterial({visible:false}), 0, 0, 0.05);
+makeClickable(drawerHit, "desk", "Desk drawer"); drawer.add(drawerHit);
+
+/* Cookie jar on desk */
+const jar = new THREE.Group(); jar.position.set(0.55, 0.82, 0.25); desk.add(jar);
+jar.add(cyl(0.16, 0.16, 0.3, new THREE.MeshStandardMaterial({color:0xC9DCE8, transparent:true, opacity:.45, roughness:.2}), 0, 0.15, 0));
+jar.add(cyl(0.17, 0.17, 0.06, M(0xC73E3E), 0, 0.33, 0));
+jar.add(cyl(0.13, 0.13, 0.04, M(0xC98F4E), 0, 0.12, 0));
+const jarHit = cyl(0.24, 0.24, 0.4, new THREE.MeshBasicMaterial({visible:false}), 0, 0.2, 0);
+makeClickable(jarHit, "cookie", "Cookie jar"); jar.add(jarHit);
+
+/* ---------- Door (front wall, opens inward) ---------- */
+const doorPivot = new THREE.Group(); doorPivot.position.set(3.7, 0, 3.95); scene.add(doorPivot);
+scene.add(box(0.14, 2.3, 0.2, M(0x4A2E17), 3.63, 1.15, 4.0));
+scene.add(box(0.14, 2.3, 0.2, M(0x4A2E17), 4.97, 1.15, 4.0));
+scene.add(box(1.48, 0.14, 0.2, M(0x4A2E17), 4.3, 2.3, 4.0));
+const door = box(1.2, 2.2, 0.08, M(0x5E3C1D), 0.6, 1.1, 0);
+doorPivot.add(door);
+doorPivot.add(box(0.85, 0.7, 0.04, M(0x7C5228), 0.6, 1.55, 0.06));
+const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12),
+  new THREE.MeshStandardMaterial({color:0xE8B64C, metalness:.8, roughness:.3}));
+knob.position.set(1.05, 1.05, 0.08); doorPivot.add(knob);
+const doorHit = box(1.2, 2.2, 0.3, new THREE.MeshBasicMaterial({visible:false}), 0.6, 1.1, 0.1);
+makeClickable(doorHit, "door", "Front door"); doorPivot.add(doorHit);
+const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 10, 24), M(0x2E7D4F));
+wreath.position.set(4.3, 1.7, 4.13); scene.add(wreath);
+const bow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), M(0xC73E3E));
+bow.position.set(4.3, 1.48, 4.16); scene.add(bow);
+const doorwayGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2),
+  new THREE.MeshBasicMaterial({color:0xFFD98A, transparent:true, opacity:0, side:THREE.DoubleSide}));
+doorwayGlow.position.set(4.3, 1.1, 4.02); scene.add(doorwayGlow);
+
+/* ---------- Window (left wall) ---------- */
+const windowGroup = new THREE.Group(); windowGroup.position.set(-4.88, 2.3, -1.2); windowGroup.rotation.y = Math.PI/2; scene.add(windowGroup);
+windowGroup.add(box(1.7, 1.9, 0.08, new THREE.MeshStandardMaterial({color:0x9FC2E8, emissive:0x6FA0D8, emissiveIntensity:.35, roughness:.2}), 0, 0, 0));
+const frameMat = M(0x5E3C1D);
+windowGroup.add(box(1.9, 0.12, 0.14, frameMat, 0, 1.0, 0.04));
+windowGroup.add(box(1.9, 0.12, 0.14, frameMat, 0, -1.0, 0.04));
+windowGroup.add(box(0.12, 2.1, 0.14, frameMat, -0.95, 0, 0.04));
+windowGroup.add(box(0.12, 2.1, 0.14, frameMat, 0.95, 0, 0.04));
+windowGroup.add(box(0.1, 1.9, 0.12, frameMat, 0, 0, 0.04));
+const windowHit = box(1.8, 2.0, 0.2, new THREE.MeshBasicMaterial({visible:false}), 0, 0, 0.06);
+makeClickable(windowHit, "window", "Window"); windowGroup.add(windowHit);
+
+/* ---------- Bookshelf (left wall) ---------- */
+const shelfGroup = new THREE.Group(); shelfGroup.position.set(-4.85, 0, 0.8); shelfGroup.rotation.y = Math.PI/2; scene.add(shelfGroup);
+shelfGroup.add(box(1.5, 2.2, 0.35, M(0x4A2E17), 0, 1.1, 0));
+const bookColors = [0x7A2E2E, 0x2E5E7A, 0xB8862E, 0x3E7A4E, 0x5B3E7A, 0x2E7A6B, 0x8A5A34, 0x9E2B2B];
+for (let row = 0; row < 3; row++){
+  const y = 0.55 + row * 0.62;
+  shelfGroup.add(box(1.34, 0.06, 0.4, M(0x6B4423), 0, y - 0.3, 0.02));
+  let x = -0.62;
+  while (x < 0.6){
+    const w = 0.07 + rnd() * 0.05, h = 0.4 + rnd() * 0.12;
+    shelfGroup.add(box(w, h, 0.24, M(bookColors[Math.floor(rnd()*bookColors.length)]), x + w/2, y - 0.27 + h/2, 0.06));
+    x += w + 0.03;
+  }
+}
+const shelfHit = box(1.5, 2.2, 0.5, new THREE.MeshBasicMaterial({visible:false}), 0, 1.1, 0.1);
+makeClickable(shelfHit, "books", "Bookshelf"); shelfGroup.add(shelfHit);
+
+/* Advent calendar on back wall */
+const advent = new THREE.Group(); advent.position.set(-2.1, 2.6, -3.88); scene.add(advent);
+advent.add(box(0.85, 1.0, 0.06, M(0xC73E3E), 0, 0, 0));
+for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++)
+  advent.add(box(0.22, 0.18, 0.04, M(r === 3 && c === 1 ? 0xE8B64C : 0xFBF3DF), -0.26 + c * 0.26, -0.36 + r * 0.24, 0.05));
+
+/* ---------- Neighbourhood ---------- */
+function makeHouse(x, z, rotY, wallColor, roofColor){
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
+  g.add(box(5, 2.6, 4.5, M(wallColor), 0, 1.3, 0));
+  const slopeMat = M(roofColor, {roughness:.9});
+  const f = box(5.6, 0.12, 3.0, slopeMat, 0, 3.25, 1.35); f.rotation.x = 0.45; g.add(f);
+  const b = box(5.6, 0.12, 3.0, slopeMat, 0, 3.25, -1.35); b.rotation.x = -0.45; g.add(b);
+  const shape = new THREE.Shape();
+  shape.moveTo(-2.25, 2.6); shape.lineTo(2.25, 2.6); shape.lineTo(0, 3.95); shape.closePath();
+  const gm = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {depth:0.16, bevelEnabled:false}), M(wallColor));
+  gm.rotation.y = Math.PI/2; gm.position.set(-2.58, 0, 0); g.add(gm);
+  g.add(box(0.5, 1.4, 0.5, M(0x9A8F85), -1.4, 3.3, -0.8));
+  g.add(box(0.8, 2.0, 0.1, M(0x5E3C1D), 1.2, 1.0, 2.28));
+  g.add(makeWindow(-1.4, 1.8, 2.28, 0, 1.1));
+  g.add(makeWindow(0.1, 1.8, 2.28, 0, 1.1));
+  scene.add(g);
+  return g;
+}
+makeHouse(-11.5, -1, 0.12, 0xB08A63, 0x4A2E35);
+makeHouse(11.5, 0.5, -0.1, 0xA9805C, 0x3E4A5E);
+makeHouse(-5.5, 15.5, Math.PI, 0x9A7A5A, 0x5A3B2A);
+
+function makePine(x, z, s = 1){
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
+  g.add(cyl(0.12, 0.16, 0.7, M(0x5E3C1D), 0, 0.35, 0));
+  [[1.3, 1.8, 1.3], [1.0, 1.5, 2.3], [0.65, 1.2, 3.1]].forEach(([r, h, y]) => {
+    g.add(new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), M(0x2E7D4F)));
+    g.children[g.children.length-1].position.y = y; g.children[g.children.length-1].castShadow = true;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, h * 0.45, 16), M(0xE9EEF4));
+    cap.position.set(0, y + h * 0.3, 0); g.add(cap);
+  });
+  scene.add(g);
+}
+[[-7.5, -3], [-8, 4], [7.5, -3.5], [8.5, 5.5], [-3, -6.5], [3.5, -6.8], [-13, 5], [13.5, -4], [-9, 12], [9, 12.5], [-1.5, 13.5]].forEach(([x, z], i) => makePine(x, z, 0.9 + (i % 3) * 0.25));
+
+/* Snowman */
+const snowman = new THREE.Group(); snowman.position.set(1.8, 0, 6.8); scene.add(snowman);
+[[0.55, 0.55], [0.42, 1.25], [0.3, 1.78]].forEach(([r, y]) => {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), M(0xF4F7FB, {roughness:.6}));
+  s.position.y = y; s.castShadow = true; snowman.add(s);
+});
+const carrot = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 8), M(0xE8842C));
+carrot.rotation.x = Math.PI/2.4; carrot.position.set(0, 1.76, 0.3); snowman.add(carrot);
+[[-0.12, 0.06], [0.12, 0.06]].forEach(([x, y]) => {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), M(0x222222));
+  eye.position.set(x, 1.86, 0.28); snowman.add(eye);
+});
+[-1, 1].forEach(side => {
+  const arm = cyl(0.02, 0.02, 0.7, M(0x6B4423), side * 0.45, 1.3, 0);
+  arm.rotation.z = side * 1.1; snowman.add(arm);
+});
+
+/* Lamp posts */
+function makeLamp(x, z){
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  g.add(cyl(0.05, 0.07, 2.6, M(0x2E2E2E), 0, 1.3, 0));
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12),
+    new THREE.MeshStandardMaterial({color:0xFFD98A, emissive:0xFFC94D, emissiveIntensity:1.6}));
+  globe.position.y = 2.75; g.add(globe);
+  scene.add(g);
+}
+makeLamp(0, 7.4); makeLamp(-4.2, 7.4); makeLamp(8.4, 7.4); makeLamp(-7, 12.6);
+
+/* Fence along left lot */
+for (let i = 0; i < 6; i++){
+  const x = -8.4 + i * 0.7;
+  scene.add(box(0.09, 0.85, 0.09, M(0x6B4423), x, 0.42, 5.8));
+}
+scene.add(box(4.6, 0.09, 0.06, M(0x6B4423), -6.65, 0.62, 5.8));
+
+/* Moon & stars */
+const moonBall = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 16),
+  new THREE.MeshBasicMaterial({color:0xF4F1DE}));
+moonBall.position.set(-20, 16, -26); scene.add(moonBall);
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(400 * 3);
+for (let i = 0; i < 400; i++){
+  const a = Math.random() * Math.PI * 2, e = 0.15 + Math.random() * 1.3, r = 38;
+  starPos[i*3] = Math.cos(a) * Math.cos(e) * r;
+  starPos[i*3+1] = Math.sin(e) * r * 0.6 + 4;
+  starPos[i*3+2] = Math.sin(a) * Math.cos(e) * r;
+}
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xFFFFFF, size:0.12, transparent:true, opacity:.8})));
+
+/* Falling snow */
+const SNOW_N = 400;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW_N * 3);
+for (let i = 0; i < SNOW_N; i++){ snowPos[i*3] = -16 + Math.random()*32; snowPos[i*3+1] = Math.random()*8; snowPos[i*3+2] = -12 + Math.random()*28; }
+snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({color:0xffffff, size:0.07, transparent:true, opacity:.85}));
+scene.add(snow);
+
+/* Chimney smoke */
+const SMOKE_N = 24;
+const smokeGeo = new THREE.BufferGeometry();
+const smokePos = new Float32Array(SMOKE_N * 3);
+for (let i = 0; i < SMOKE_N; i++){ smokePos[i*3] = 1.2; smokePos[i*3+1] = 5.7 + (i / SMOKE_N) * 3; smokePos[i*3+2] = -1.5; }
+smokeGeo.setAttribute("position", new THREE.BufferAttribute(smokePos, 3));
+const smoke = new THREE.Points(smokeGeo, new THREE.PointsMaterial({color:0xC8D2DC, size:0.35, transparent:true, opacity:.35, depthWrite:false}));
+scene.add(smoke);
+
+/* ---------- Game state & UI ---------- */
+let state, startTime, timerId, toastTimer, frameCount = 0;
+const SAVE_KEY = "christmas-escape-save";
+function saveProgress(){
+  if (!state) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      stage: state.stage, bell: state.bell, bellHung: state.bellHung, key: state.key,
+      cookies: state.cookies, won: state.won, drawerOpen: state.drawerOpen,
+      doorOpen: state.doorOpen, stockingTouched: state.stockingTouched,
+      elapsed: Math.max(0, Math.floor((Date.now() - startTime) / 1000)),
+      pos: [player.pos.x, player.pos.z], yaw: player.yaw, pitch: player.pitch, inside: player.inside
+    }));
+  } catch(e){}
+}
+function clearProgress(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} }
+function resetGame(fresh){
+  if (fresh) clearProgress();
+  state = { stage:0, bell:false, bellHung:false, key:false, cookies:0, won:false, padEntry:"", drawerOpen:false, doorOpen:false, stockingTouched:false };
+  startTime = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
+  $("#cookieCount").textContent = "0";
+  const b = $("#inv-bell"); b.className = "inv-slot"; b.textContent = "Silver bell — not found";
+  const k = $("#inv-key"); k.className = "inv-slot"; k.textContent = "Brass key — not found";
+  flames.visible = false; codeSprite.visible = false; mantelBell.visible = false;
+  drawer.position.z = 0.3; doorPivot.rotation.y = 0; doorwayGlow.material.opacity = 0;
+  stocking.traverse(o => { if (o.isMesh && o !== stockingHit) { o.material.opacity = 1; o.material.transparent = false; } });
+  player.inside = true; player.pos.set(4.3, 0, 2.2); player.yaw = Math.PI; player.pitch = 0;
+  $("#keypadModal").hidden = true; $("#winOverlay").hidden = true;
+
+  let restored = null;
+  if (!fresh){
+    try { restored = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch(e){}
+  }
+  if (restored){
+    ["stage","bell","bellHung","key","cookies","won","drawerOpen","doorOpen","stockingTouched"]
+      .forEach(k2 => { if (restored[k2] !== undefined) state[k2] = restored[k2]; });
+    startTime = Date.now() - (restored.elapsed || 0) * 1000; tick();
+    if (Array.isArray(restored.pos)) player.pos.set(restored.pos[0], 0, restored.pos[1]);
+    if (typeof restored.yaw === "number") player.yaw = restored.yaw;
+    if (typeof restored.pitch === "number") player.pitch = restored.pitch;
+    if (typeof restored.inside === "boolean") player.inside = restored.inside;
+    $("#cookieCount").textContent = state.cookies;
+    if (state.bell){ const bb = $("#inv-bell"); bb.className = "inv-slot filled"; bb.textContent = "Silver bell — found!"; }
+    if (state.bellHung){ mantelBell.visible = true; flames.visible = true; codeSprite.visible = true; }
+    if (state.key){ const kk = $("#inv-key"); kk.className = "inv-slot filled"; kk.textContent = "Brass key — found!"; }
+    if (state.drawerOpen) drawer.position.z = 0.75;
+    if (state.doorOpen){ doorPivot.rotation.y = 1.9; doorwayGlow.material.opacity = 0.9; }
+    if (state.stockingTouched) stocking.traverse(o => { if (o.isMesh && o !== stockingHit) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .35; } });
+    if (state.won){ clearInterval(timerId); $("#winOverlay").hidden = false; }
+    setLocation(player.inside);
+    updateSteps();
+    showToast("Welcome back! Picking up where you left off.");
+    return;
+  }
+  setLocation(true);
+  updateSteps();
+  showToast("Welcome! Walk around the cabin — start with the Christmas tree.", 4200);
+}
+function setLocation(inside){
+  $("#locationBadge").textContent = inside ? "Inside the cabin" : "Outside — the neighbourhood";
+}
+function tick(){
+  const s = Math.floor((Date.now() - startTime) / 1000);
+  $("#timer").textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+}
+function showToast(msg, ms = 3200){
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+function updateSteps(){
+  document.querySelectorAll("#steps .step").forEach(el => {
+    const n = +el.dataset.step;
+    el.className = "step" + (state.won || n < state.stage ? " done" : n === state.stage ? " current" : "");
+  });
+}
+function chime(freqs){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(.12, ctx.currentTime + i*.12);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + i*.12 + .3);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i*.12); o.stop(ctx.currentTime + i*.12 + .32);
+    });
+  }catch(e){}
+}
+function fadeThrough(callback){
+  const f = $("#fade");
+  f.style.opacity = "1";
+  setTimeout(() => { callback(); f.style.opacity = "0"; }, 480);
+}
+
+function act(action){
+  if (state.won && action !== "door") return;
+  switch(action){
+    case "tree":
+      if (state.bell) return showToast("The tree is decorated — you already found the silver bell here.");
+      state.bell = true; state.stage = Math.max(state.stage, 1);
+      const b = $("#inv-bell"); b.className = "inv-slot filled"; b.textContent = "Silver bell — found!";
+      chime([880, 1320]);
+      showToast("You found a silver bell under the tree! A note on the ornament reads: hang the bell on the fireplace mantel.", 4200);
+      break;
+    case "stocking":
+      state.stockingTouched = true;
+      stocking.traverse(o => { if (o.isMesh && o !== stockingHit) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .35; } });
+      showToast("Inside the stocking: a candy cane and a note — the code is carved above the fireplace… if the fire is lit.", 4200);
+      break;
+    case "fire":
+      if (state.bellHung) return showToast("The fire crackles merrily. The code 12 · 25 glows above the mantel.");
+      if (!state.bell) return showToast("Cold ashes. The mantel feels empty — something should hang here.");
+      state.bellHung = true; state.stage = Math.max(state.stage, 2);
+      mantelBell.visible = true; flames.visible = true; codeSprite.visible = true;
+      chime([523, 659, 784]);
+      showToast("The bell rings once… the fire catches, and a code glows above the mantel: 12 · 25!", 4200);
+      break;
+    case "desk":
+      if (state.key) return showToast("The drawer is open — the brass key is already in your pocket.");
+      if (!state.bellHung) return showToast("The drawer has a 4-digit lock. The code must be hidden somewhere…");
+      openPad();
+      break;
+    case "door":
+      if (state.doorOpen) return showToast(state.inside ? "The door is open — walk through to step outside." : "The door is open — walk through to go back inside.");
+      if (!state.key) return showToast("Locked tight. Something heavy and golden must fit this keyhole…");
+      state.doorOpen = true; state.stage = Math.max(state.stage, 3);
+      chime([523, 659, 784, 1047]);
+      showToast("The brass key turns with a click. The door swings open — step through!", 3600);
+      break;
+    case "cookie":
+      if (state.cookies >= 3) return showToast("The jar is empty — but you had three wonderful cookies!");
+      state.cookies++; $("#cookieCount").textContent = state.cookies;
+      chime([660, 880]);
+      showToast(state.cookies === 3 ? "Third cookie! Santa would approve. Keep going!" : `Yum! Cookie #${state.cookies} — Santa left plenty, but the key comes first.`);
+      break;
+    case "window":
+      showToast("Snow is falling outside. Somewhere in the dark, sleigh bells are ringing…");
+      break;
+    case "books":
+      showToast("A dog-eared book: Christmas Day falls on the 25th of December — the merriest date of all.");
+      break;
+  }
+  updateSteps();
+  saveProgress();
+}
+$("#hintBtn").addEventListener("click", () => {
+  if (state.won) return showToast("You're free! Play again for a faster time.");
+  if (!state.bell) return showToast("Hint: search the Christmas tree — something shiny is hidden under it.");
+  if (!state.bellHung) return showToast("Hint: hang the silver bell on the fireplace mantel to light the fire.");
+  if (!state.key) return showToast("Hint: the glowing code above the fireplace is the drawer lock code — try 1-2-2-5.");
+  if (!state.doorOpen) return showToast("Hint: use the brass key on the front door, then walk through it.");
+  return showToast("Hint: walk through the open door to escape!");
+});
+$("#resetBtn").addEventListener("click", () => resetGame(true));
+$("#playAgain").addEventListener("click", () => resetGame(true));
+
+function openPad(){ state.padEntry = ""; renderPadDisplay(); $("#keypadModal").hidden = false; }
+function renderPadDisplay(){ $("#padDisplay").textContent = (state.padEntry + "––––").slice(0, 4); }
+(function buildPad(){
+  const pad = $("#pad");
+  ["1","2","3","4","5","6","7","8","9","C","0","OK"].forEach(k => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = k;
+    if (k === "C") b.className = "clear";
+    b.addEventListener("click", () => {
+      if (k === "C") state.padEntry = "";
+      else if (k === "OK") { checkPad(); return; }
+      else if (state.padEntry.length < 4) state.padEntry += k;
+      renderPadDisplay();
+    });
+    pad.appendChild(b);
+  });
+})();
+function checkPad(){
+  if (state.padEntry === CODE){
+    state.key = true; state.stage = Math.max(state.stage, 3); state.drawerOpen = true;
+    $("#keypadModal").hidden = true;
+    const k = $("#inv-key"); k.className = "inv-slot filled"; k.textContent = "Brass key — found!";
+    chime([523, 659, 784, 1047]);
+    showToast("Click! The drawer slides open — inside is a golden brass key! Now, the front door…", 4200);
+  } else {
+    const d = $("#padDisplay"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+    state.padEntry = ""; renderPadDisplay();
+    showToast("Wrong code. Look again at what glows above the fireplace.");
+  }
+  saveProgress();
+}
+$("#padCancel").addEventListener("click", () => { $("#keypadModal").hidden = true; });
+
+function win(){
+  state.won = true; state.stage = 4; clearInterval(timerId);
+  $("#winTime").textContent = $("#timer").textContent;
+  $("#winCookies").textContent = state.cookies;
+  updateSteps();
+  saveProgress();
+  chime([523, 659, 784, 1047, 784, 1047]);
+  setTimeout(() => { $("#winOverlay").hidden = false; }, 900);
+  showToast("You stepped outside into the snowy neighbourhood!", 3200);
+}
+
+/* ---------- First-person controls ---------- */
+const keys = new Set();
+addEventListener("keydown", e => { if (!e.repeat && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault(); keys.add(e.code); });
+addEventListener("keyup", e => keys.delete(e.code));
+const padHeld = new Set();
+document.querySelectorAll(".dpad button").forEach(b => {
+  const on = e => { e.preventDefault(); padHeld.add(b.dataset.dir); };
+  const off = () => padHeld.delete(b.dataset.dir);
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off);
+  b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+});
+
+let dragging = false, lastX = 0, lastY = 0, downPos = null;
+renderer.domElement.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; downPos = [e.clientX, e.clientY]; });
+addEventListener("pointermove", e => {
+  if (!dragging) return;
+  player.yaw -= (e.clientX - lastX) * 0.0035;
+  player.pitch = Math.max(-1.25, Math.min(1.25, player.pitch - (e.clientY - lastY) * 0.0035));
+  lastX = e.clientX; lastY = e.clientY;
+});
+addEventListener("pointerup", e => {
+  const wasDrag = dragging; dragging = false;
+  if (downPos && Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) < 6 && e.target === renderer.domElement){
+    centerInteract();
+  }
+  downPos = null;
+});
+
+const raycaster = new THREE.Raycaster();
+const centerNDC = new THREE.Vector2(0, 0);
+let hovered = null;
+function centerPick(){
+  raycaster.setFromCamera(centerNDC, camera);
+  const hits = raycaster.intersectObjects(clickables, false);
+  return hits.length && hits[0].distance < 4.5 ? hits[0].object : null;
+}
+function centerInteract(){ const hit = centerPick(); if (hit) act(hit.userData.action); }
+
+/* ---------- Collision & movement ---------- */
+const R = 0.35;
+const insideBlockers = [
+  {minX:-4.6, maxX:-2.8, minZ:-4.2, maxZ:-2.2},  // tree
+  {minX:-1.75, maxX:0.95, minZ:-4.2, maxZ:-3.4}, // fireplace
+  {minX:1.4, maxX:3.4, minZ:-4.2, maxZ:-2.95},   // desk
+  {minX:-4.9, maxX:-4.4, minZ:0.1, maxZ:1.5},    // bookshelf
+];
+function resolveBlockers(p, list){
+  for (const b of list){
+    if (p.x > b.minX - R && p.x < b.maxX + R && p.z > b.minZ - R && p.z < b.maxZ + R){
+      const dxl = p.x - (b.minX - R), dxr = (b.maxX + R) - p.x;
+      const dzl = p.z - (b.minZ - R), dzr = (b.maxZ + R) - p.z;
+      const m = Math.min(dxl, dxr, dzl, dzr);
+      if (m === dxl) p.x = b.minX - R; else if (m === dxr) p.x = b.maxX + R;
+      else if (m === dzl) p.z = b.minZ - R; else p.z = b.maxZ + R;
+    }
+  }
+}
+function move(dt){
+  let fwd = 0, strafe = 0;
+  if (keys.has("KeyW") || keys.has("ArrowUp") || padHeld.has("up")) fwd += 1;
+  if (keys.has("KeyS") || keys.has("ArrowDown") || padHeld.has("down")) fwd -= 1;
+  if (keys.has("KeyA") || keys.has("ArrowLeft") || padHeld.has("left")) strafe -= 1;
+  if (keys.has("KeyD") || keys.has("ArrowRight") || padHeld.has("right")) strafe += 1;
+  if (!fwd && !strafe) return;
+  const speed = (keys.has("ShiftLeft") || keys.has("ShiftRight")) ? 5.2 : 3.1;
+  const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+  const len = Math.hypot(fwd, strafe) || 1;
+  player.pos.x += (-sin * fwd + cos * strafe) * speed * dt / len;
+  player.pos.z += (-cos * fwd - sin * strafe) * speed * dt / len;
+
+  if (player.inside){
+    player.pos.x = Math.max(-4.6, Math.min(4.6, player.pos.x));
+    const inDoorway = state.doorOpen && player.pos.x > 3.8 && player.pos.x < 4.8;
+    player.pos.z = Math.max(-3.6, Math.min(inDoorway ? 4.15 : 3.6, player.pos.z));
+    resolveBlockers(player.pos, insideBlockers);
+    if (inDoorway && player.pos.z > 3.95){
+      fadeThrough(() => {
+        player.inside = false; player.pos.set(4.3, 0, 5.4); player.yaw = Math.PI; player.pitch = 0;
+        setLocation(false);
+        if (!state.won) win();
+      });
+    }
+  } else {
+    player.pos.x = Math.max(-16, Math.min(16, player.pos.x));
+    player.pos.z = Math.max(-12, Math.min(17, player.pos.z));
+    // house footprint, with doorway gap when open
+    const inDoorway = state.doorOpen && player.pos.x > 3.85 && player.pos.x < 4.75;
+    if (!inDoorway){
+      if (player.pos.x > -5.2 - R && player.pos.x < 5.2 + R && player.pos.z > -4.2 - R && player.pos.z < 4.2 + R){
+        if (player.pos.z > 4.2 - R) player.pos.z = 4.2 + R;
+        else if (player.pos.x > 0) player.pos.x = 5.2 + R; else player.pos.x = -5.2 - R;
+      }
+    }
+    if (inDoorway && player.pos.z < 4.3){
+      fadeThrough(() => {
+        player.inside = true; player.pos.set(4.3, 0, 3.3); player.yaw = Math.PI; player.pitch = 0;
+        setLocation(true);
+      });
+    }
+  }
+}
+
+/* ---------- Animation loop ---------- */
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  if (++frameCount % 30 === 0) saveProgress();
+  move(dt);
+  camera.position.set(player.pos.x, EYE, player.pos.z);
+  camera.rotation.set(player.pitch, player.yaw, 0);
+
+  star.rotation.y += 0.01;
+  if (flames.visible){
+    fireLight.intensity = 18 + Math.sin(t * 11) * 4 + Math.sin(t * 23 + 1.3) * 3;
+    flames.children.forEach((f, i) => { f.scale.y = 1 + Math.sin(t * 9 + i * 1.7) * 0.12; });
+  } else fireLight.intensity = 0;
+  if (state && state.drawerOpen) drawer.position.z += (0.75 - drawer.position.z) * 0.12;
+  if (state && state.doorOpen){
+    doorPivot.rotation.y += (1.9 - doorPivot.rotation.y) * 0.07;
+    doorwayGlow.material.opacity = Math.min(0.9, doorwayGlow.material.opacity + 0.015);
+  }
+  // center hover highlight + label
+  const hit = centerPick();
+  if (hit !== hovered){ setHover(hovered, false); hovered = hit; setHover(hovered, true); }
+  const label = $("#centerLabel");
+  if (hit){ label.hidden = false; label.textContent = hit.userData.label + " — click"; }
+  else label.hidden = true;
+
+  const snowAttr = snowGeo.attributes.position;
+  for (let i = 0; i < SNOW_N; i++){
+    let y = snowAttr.getY(i) - 0.015;
+    if (y < 0) y = 8;
+    snowAttr.setY(i, y);
+    snowAttr.setX(i, snowAttr.getX(i) + Math.sin(t * 0.6 + i) * 0.0015);
+  }
+  snowAttr.needsUpdate = true;
+  const smokeAttr = smokeGeo.attributes.position;
+  for (let i = 0; i < SMOKE_N; i++){
+    let y = smokeAttr.getY(i) + dt * 0.55;
+    if (y > 8.7) y = 5.7;
+    smokeAttr.setY(i, y);
+    smokeAttr.setX(i, 1.2 + Math.sin((y - 5.7) * 0.8 + i) * 0.25);
+  }
+  smokeAttr.needsUpdate = true;
+
+  renderer.render(scene, camera);
+}
+
+function resize(){
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+
+resize();
+resetGame(false);
+animate();
+</script>
+</body>
+</html>

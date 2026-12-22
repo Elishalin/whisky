@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Meet eight dog breeds and take a short quiz to find the breed that best fits your home, energy level, and lifestyle. In English, Spanish, French, German, and Chinese.">
+<title>PawMatch — Find Your Perfect Dog Breed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky header, hero band, quiz panel, filterable card grid, detail modal. */
+:root{
+  --bg:#FBF6EC; --surface:#FFFFFF; --surface-2:#F4EBD9; --fg:#26221A; --muted:#6F6759;
+  --line:#E6DCC6; --accent:#C2571B; --accent-strong:#A84812; --accent-soft:#FBE7D4;
+  --teal:#1F6F5C; --teal-soft:#DDEEE7; --good:#2E7D4F; --radius:18px;
+  --shadow:0 10px 30px rgba(60,45,20,.10); --font-display:"Fraunces",Georgia,serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#191713; --surface:#242119; --surface-2:#2E2A20; --fg:#F2EBDC; --muted:#B8AE98;
+    --line:#3D372B; --accent:#E07A33; --accent-strong:#EC8A45; --accent-soft:#3A2A1C;
+    --teal:#5FA98F; --teal-soft:#1E332B; --good:#6FBF8A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#191713; --surface:#242119; --surface-2:#2E2A20; --fg:#F2EBDC; --muted:#B8AE98;
+  --line:#3D372B; --accent:#E07A33; --accent-strong:#EC8A45; --accent-soft:#3A2A1C;
+  --teal:#5FA98F; --teal-soft:#1E332B; --good:#6FBF8A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto}
+[hidden]{display:none!important}
+
+/* Header */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.logo{font-family:var(--font-display);font-weight:900;font-size:1.35rem;text-decoration:none;color:var(--fg);display:flex;align-items:center;gap:8px}
+.logo .paw{color:var(--accent)}
+  .logo svg{width:1.15em;height:1.25em;display:block}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{color:var(--fg);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:999px}
+nav a:hover{background:var(--surface-2)}
+.lang-switch{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:6px 12px;border-radius:999px}
+.lang-switch button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.theme-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font-size:1rem}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-block:56px 40px}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--accent);font-size:.85rem}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:900;margin:14px 0}
+.hero .lede{font-size:1.15rem;color:var(--muted);max-width:34rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{border:0;border-radius:999px;padding:13px 24px;font-weight:700;text-decoration:none;display:inline-block}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-strong)}
+.btn-ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.hero-art{position:relative;min-height:340px}
+.blob{position:absolute;border-radius:50%;display:grid;place-items:center;box-shadow:var(--shadow)}
+  .blob svg{width:64%;height:64%}
+.blob-a{width:240px;height:240px;background:linear-gradient(145deg,var(--accent-soft),var(--accent));top:10px;right:20px}
+.blob-b{width:150px;height:150px;background:var(--teal-soft);bottom:20px;left:10px;font-size:4rem;border:2px dashed var(--teal)}
+.paw-print{position:absolute;color:var(--accent);opacity:.18;font-size:2rem;transform:rotate(-20deg)}
+  .paw-print svg{width:1em;height:1em;display:block}
+.stats-strip{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.stats-strip div strong{font-family:var(--font-display);font-size:1.6rem;display:block}
+.stats-strip div span{color:var(--muted);font-size:.9rem}
+
+/* Sections */
+section{padding-block:36px 48px}
+.section-head{max-width:42rem;margin-bottom:24px}
+.section-head h2{font-size:clamp(1.7rem,3.5vw,2.4rem);margin:10px 0}
+.section-head p{color:var(--muted)}
+
+/* Quiz */
+.quiz-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+.progress{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress>i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.q-step-meta{color:var(--muted);font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.1em}
+.q-options{display:grid;gap:10px;margin-top:18px}
+.q-options button{text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:600;color:var(--fg)}
+.q-options button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.q-nav{display:flex;gap:12px;margin-top:20px}
+.q-nav .btn{padding:11px 20px}
+.result-card{display:flex;gap:20px;align-items:flex-start;background:var(--teal-soft);border:1px solid var(--teal);border-radius:var(--radius);padding:22px}
+.result-card .big{font-family:var(--font-display);font-size:3.4rem;font-weight:900;color:var(--accent);line-height:1}
+.match-badge{background:var(--teal);color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;font-size:.85rem;white-space:nowrap}
+.alt-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.alt-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600}
+.alt-chip:hover{border-color:var(--accent)}
+
+/* Explorer */
+.toolbar{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:12px 18px;max-width:460px}
+.search input{border:0;background:transparent;color:var(--fg);font:inherit;width:100%;outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 16px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card-art{height:130px;display:grid;place-items:center;position:relative}
+  .card-art .initial{font-family:var(--font-display);font-size:5.2rem;font-weight:900;color:rgba(0,0,0,.25);line-height:1}
+.card-art .size{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:.78rem;font-weight:700;border-radius:999px;padding:4px 10px}
+.card-body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-body h3{font-size:1.3rem}
+.origin{color:var(--muted);font-size:.92rem}
+.desc{color:var(--muted);font-size:.95rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta-line{display:flex;gap:14px;font-size:.9rem;font-weight:600}
+.mini-bars{display:grid;gap:6px;margin-top:2px}
+.mini-bars .row{display:flex;align-items:center;gap:10px;font-size:.82rem}
+.mini-bars .row span{width:86px;color:var(--muted);flex-shrink:0}
+.bar{flex:1;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.card-foot{margin-top:auto;padding-top:6px}
+.card-foot button{border:1px solid var(--accent);background:transparent;color:var(--accent-strong);border-radius:999px;padding:9px 18px;font-weight:700;width:100%}
+.card-foot button:hover{background:var(--accent);color:#fff}
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:40px;text-align:center;color:var(--muted)}
+
+/* About */
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.tip h3{font-size:1.1rem;margin-bottom:8px}
+.tip p{color:var(--muted);font-size:.95rem}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,16,8,.55);display:grid;place-items:center;z-index:100;padding:16px}
+.modal{background:var(--surface);color:var(--fg);border-radius:var(--radius);max-width:620px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal-art{height:150px;display:grid;place-items:center;position:relative}
+  .modal-art .initial{font-family:var(--font-display);font-size:5.5rem;font-weight:900;color:rgba(0,0,0,.25);line-height:1}
+.modal-close{position:absolute;top:12px;right:12px;border:0;background:rgba(0,0,0,.55);color:#fff;width:36px;height:36px;border-radius:50%;font-size:1.1rem}
+.modal-body{padding:24px}
+.modal-body h3{font-size:1.8rem;margin-bottom:6px}
+.stat-rows{display:grid;gap:10px;margin:18px 0}
+.stat-rows .row{display:flex;align-items:center;gap:12px}
+.stat-rows .row span{width:150px;color:var(--muted);font-weight:600}
+.dots{letter-spacing:3px;color:var(--accent);font-size:.9rem}
+footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);font-size:.92rem;text-align:center}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-block:36px 24px}
+  .hero-art{min-height:260px}
+  .blob-a{width:190px;height:190px;font-size:4.5rem}
+  nav{margin-left:0}
+  .result-card{flex-direction:column}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <a class="logo" href="#top"><span class="paw"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="11" ry="9" fill="currentColor"/><ellipse cx="9" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(-18 9 20)"/><ellipse cx="17" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(-8 17 14)"/><ellipse cx="31" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(8 31 14)"/><ellipse cx="39" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(18 39 20)"/></svg></span> PawMatch</a>
+    <nav>
+      <a href="#breeds" data-i18n="nav_breeds">Breeds</a>
+      <a href="#quiz" data-i18n="nav_quiz">Find my dog</a>
+      <a href="#about" data-i18n="nav_about">About</a>
+      <a href="christmas-escape.html" data-i18n="nav_game">Christmas game</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language" id="langSwitch"></div>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle theme"></button>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <p class="kicker" data-i18n="hero_kicker">Dog breed guide</p>
+      <h1 data-i18n="hero_title">Find the dog that fits your life</h1>
+      <p class="lede" data-i18n="hero_sub">Meet eight very different breeds — from apartment-friendly Frenchies to high-energy Border Collies — and take a one-minute quiz to see which one would be happiest on your sofa, in your yard, and in your daily routine.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#quiz" data-i18n="hero_cta_quiz">Take the 1-minute quiz</a>
+        <a class="btn btn-ghost" href="#breeds" data-i18n="hero_cta_browse">Browse all breeds</a>
+      </div>
+      <div class="stats-strip">
+        <div><strong>8</strong><span data-i18n="stat_breeds">breeds profiled</span></div>
+        <div><strong>5</strong><span data-i18n="stat_langs">languages</span></div>
+        <div><strong>5</strong><span data-i18n="stat_questions">quiz questions</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="blob blob-a"><svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="28" cy="46" rx="14" ry="27" fill="#3B2F2F" transform="rotate(18 28 46)"/><ellipse cx="92" cy="46" rx="14" ry="27" fill="#3B2F2F" transform="rotate(-18 92 46)"/><circle cx="60" cy="58" r="34" fill="#C68B4E"/><ellipse cx="60" cy="83" rx="18" ry="12" fill="#E8C39A"/><ellipse cx="60" cy="77" rx="7" ry="5" fill="#2B211D"/><circle cx="48" cy="52" r="4" fill="#2B211D"/><circle cx="72" cy="52" r="4" fill="#2B211D"/></svg></div>
+      <div class="blob blob-b"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="11" ry="9" fill="currentColor"/><ellipse cx="9" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(-18 9 20)"/><ellipse cx="17" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(-8 17 14)"/><ellipse cx="31" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(8 31 14)"/><ellipse cx="39" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(18 39 20)"/></svg></div>
+      <span class="paw-print" style="top:0;left:20%"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="11" ry="9" fill="currentColor"/><ellipse cx="9" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(-18 9 20)"/><ellipse cx="17" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(-8 17 14)"/><ellipse cx="31" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(8 31 14)"/><ellipse cx="39" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(18 39 20)"/></svg></span>
+      <span class="paw-print" style="bottom:60px;right:5%"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="11" ry="9" fill="currentColor"/><ellipse cx="9" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(-18 9 20)"/><ellipse cx="17" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(-8 17 14)"/><ellipse cx="31" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(8 31 14)"/><ellipse cx="39" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(18 39 20)"/></svg></span>
+      <span class="paw-print" style="top:45%;left:45%;font-size:1.3rem"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="11" ry="9" fill="currentColor"/><ellipse cx="9" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(-18 9 20)"/><ellipse cx="17" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(-8 17 14)"/><ellipse cx="31" cy="14" rx="4" ry="6" fill="currentColor" transform="rotate(8 31 14)"/><ellipse cx="39" cy="20" rx="4" ry="6" fill="currentColor" transform="rotate(18 39 20)"/></svg></span>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="section-head">
+      <p class="kicker" data-i18n="quiz_kicker">The quiz</p>
+      <h2 data-i18n="quiz_title">Which breed is best for you?</h2>
+      <p data-i18n="quiz_sub">Answer five quick questions about your home and lifestyle. We score every breed against your answers and show your best match first.</p>
+    </div>
+    <div class="quiz-panel">
+      <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+      <p class="q-step-meta" id="stepMeta"></p>
+      <h3 id="qTitle" style="font-size:1.5rem;margin-top:8px"></h3>
+      <div class="q-options" id="qOptions"></div>
+      <div class="q-nav">
+        <button class="btn btn-ghost" id="qBack" hidden data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="qNext" hidden data-i18n="next">Next</button>
+        <button class="btn btn-primary" id="qRestart" hidden data-i18n="restart">Start again</button>
+      </div>
+      <div id="quizResult"></div>
+    </div>
+  </section>
+
+  <!-- BREEDS -->
+  <section id="breeds">
+    <div class="section-head">
+      <p class="kicker" data-i18n="breeds_kicker">Meet the breeds</p>
+      <h2 data-i18n="breeds_title">Eight dogs, eight lifestyles</h2>
+      <p data-i18n="breeds_sub">Search by name or filter by what matters to you. Tap any card for the full profile, including energy, shedding, grooming, friendliness, and trainability.</p>
+    </div>
+    <div class="toolbar">
+      <label class="search"> <input type="search" id="searchInput" data-i18n-ph="search_ph" placeholder="Search breeds…"></label>
+      <div class="chips" id="chips" role="group"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="noResults" hidden data-i18n="no_results">No breeds match those filters. Try removing a filter or searching for something else.</p>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-head">
+      <p class="kicker" data-i18n="about_kicker">Before you adopt</p>
+      <h2 data-i18n="about_title">A good match is a long-term promise</h2>
+      <p data-i18n="about_sub">A quiz is a starting point, not a guarantee. Use these checks before bringing any dog home.</p>
+    </div>
+    <div class="tips">
+      <div class="tip"><h3 data-i18n="tip1_h">Meet in person</h3><p data-i18n="tip1_p">Spend time with the dog and its breeder or shelter. Watch how it reacts to people, noise, and other animals.</p></div>
+      <div class="tip"><h3 data-i18n="tip2_h">Budget for care</h3><p data-i18n="tip2_p">Food, vet visits, grooming, and training add up. Puppies and high-energy breeds cost more in time and money.</p></div>
+      <div class="tip"><h3 data-i18n="tip3_h">Train from day one</h3><p data-i18n="tip3_p">Short, positive training sessions build trust. A tired, well-trained dog is a happy dog — and a happy owner.</p></div>
+      <div class="tip"><h3 data-i18n="tip4_h">Adopt, don't shop</h3><p data-i18n="tip4_p">Shelters and rescues have wonderful dogs of many breeds and mixes. Ask about their history and temperament.</p></div>
+    </div>
+  </section>
+
+  <footer data-i18n="footer">PawMatch — made for dog lovers, everywhere. Breed traits vary by individual dog, so always meet the dog before you decide.</footer>
+</main>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-art" id="modalArt"><button class="modal-close" id="modalClose" aria-label="Close">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Data ---------- */
+const LANGS = [
+  {code:"en", label:"EN"}, {code:"es", label:"ES"}, {code:"fr", label:"FR"},
+  {code:"de", label:"DE"}, {code:"zh", label:"中文"}
+];
+
+const INITIALS = {lab:"L", golden:"G", frenchie:"F", poodle:"P", beagle:"B", collie:"C", gsd:"G", shiba:"S"};
+
+const I18N = {
+  en:{nav_breeds:"Breeds",nav_quiz:"Find my dog",nav_about:"About",nav_game:"Christmas game",
+    hero_kicker:"Dog breed guide",hero_title:"Find the dog that fits your life",
+    hero_sub:"Meet eight very different breeds — from apartment-friendly Frenchies to high-energy Border Collies — and take a one-minute quiz to see which one would be happiest on your sofa, in your yard, and in your daily routine.",
+    hero_cta_quiz:"Take the 1-minute quiz",hero_cta_browse:"Browse all breeds",
+    stat_breeds:"breeds profiled",stat_langs:"languages",stat_questions:"quiz questions",
+    quiz_kicker:"The quiz",quiz_title:"Which breed is best for you?",
+    quiz_sub:"Answer five quick questions about your home and lifestyle. We score every breed against your answers and show your best match first.",
+    back:"Back",next:"Next",restart:"Start again",see_results:"See my results",
+    q_of:"Question {n} of {total}",
+    breeds_kicker:"Meet the breeds",breeds_title:"Eight dogs, eight lifestyles",
+    breeds_sub:"Search by name or filter by what matters to you. Tap any card for the full profile, including energy, shedding, grooming, friendliness, and trainability.",
+    search_ph:"Search breeds…",
+    no_results:"No breeds match those filters. Try removing a filter or searching for something else.",
+    view_profile:"View full profile",life:"years",years_word:"years",
+    size_small:"Small",size_medium:"Medium",size_large:"Large",size_xl:"Extra large",
+    t_energy:"Energy level",t_shedding:"Shedding",t_grooming:"Grooming needs",t_friendliness:"Friendliness",t_trainability:"Trainability",t_apartment:"Apartment-friendly",
+    origin:"Origin",lifespan:"Lifespan",about:"About this breed",
+    f_apartment:"Apartment-friendly",f_lowShedding:"Low shedding",f_family:"Great with families",f_active:"High energy",f_easyTrain:"Easy to train",f_calm:"Calm & low energy",f_lowGrooming:"Low grooming",
+    your_match:"Your best match",also_consider:"Also consider",match:"{n}% match",open_profile:"See full profile",
+    about_kicker:"Before you adopt",about_title:"A good match is a long-term promise",
+    about_sub:"A quiz is a starting point, not a guarantee. Use these checks before bringing any dog home.",
+    tip1_h:"Meet in person",tip1_p:"Spend time with the dog and its breeder or shelter. Watch how it reacts to people, noise, and other animals.",
+    tip2_h:"Budget for care",tip2_p:"Food, vet visits, grooming, and training add up. Puppies and high-energy breeds cost more in time and money.",
+    tip3_h:"Train from day one",tip3_p:"Short, positive training sessions build trust. A tired, well-trained dog is a happy dog — and a happy owner.",
+    tip4_h:"Adopt, don't shop",tip4_p:"Shelters and rescues have wonderful dogs of many breeds and mixes. Ask about their history and temperament.",
+    footer:"PawMatch — made for dog lovers, everywhere. Breed traits vary by individual dog, so always meet the dog before you decide."},
+  es:{nav_breeds:"Razas",nav_quiz:"Encuentra mi perro",nav_about:"Acerca de",nav_game:"Juego de Navidad",
+    hero_kicker:"Guía de razas de perros",hero_title:"Encuentra el perro que encaje con tu vida",
+    hero_sub:"Conoce ocho razas muy distintas, desde los bulldog franceses aptos para pisos hasta los border collies de alta energía, y haz un test de un minuto para descubrir cuál sería más feliz en tu sofá, en tu jardín y en tu rutina diaria.",
+    hero_cta_quiz:"Haz el test de 1 minuto",hero_cta_browse:"Ver todas las razas",
+    stat_breeds:"razas presentadas",stat_langs:"idiomas",stat_questions:"preguntas en el test",
+    quiz_kicker:"El test",quiz_title:"¿Qué raza es mejor para ti?",
+    quiz_sub:"Responde cinco preguntas rápidas sobre tu hogar y tu estilo de vida. Comparamos cada raza con tus respuestas y te mostramos primero la mejor opción.",
+    back:"Atrás",next:"Siguiente",restart:"Empezar de nuevo",see_results:"Ver mis resultados",
+    q_of:"Pregunta {n} de {total}",
+    breeds_kicker:"Conoce las razas",breeds_title:"Ocho perros, ocho estilos de vida",
+    breeds_sub:"Busca por nombre o filtra según lo que más te importa. Toca cualquier tarjeta para ver el perfil completo: energía, muda de pelo, cuidado, sociabilidad y facilidad de adiestramiento.",
+    search_ph:"Buscar razas…",
+    no_results:"Ninguna raza coincide con esos filtros. Prueba quitar un filtro o buscar otra cosa.",
+    view_profile:"Ver perfil completo",life:"años",years_word:"años",
+    size_small:"Pequeño",size_medium:"Mediano",size_large:"Grande",size_xl:"Muy grande",
+    t_energy:"Nivel de energía",t_shedding:"Muda de pelo",t_grooming:"Cuidado necesario",t_friendliness:"Sociabilidad",t_trainability:"Facilidad de adiestramiento",t_apartment:"Apto para pisos",
+    origin:"Origen",lifespan:"Esperanza de vida",about:"Sobre esta raza",
+    f_apartment:"Apto para pisos",f_lowShedding:"Poco pelo suelto",f_family:"Ideal para familias",f_active:"Alta energía",f_easyTrain:"Fácil de adiestrar",f_calm:"Calmado y tranquilo",f_lowGrooming:"Poco cuidado",
+    your_match:"Tu mejor opción",also_consider:"También te puede gustar",match:"{n}% de coincidencia",open_profile:"Ver perfil completo",
+    about_kicker:"Antes de adoptar",about_title:"Una buena elección es un compromiso a largo plazo",
+    about_sub:"Un test es solo un punto de partida, no una garantía. Usa estas comprobaciones antes de llevarte a un perro a casa.",
+    tip1_h:"Conócelo en persona",tip1_p:"Pasa tiempo con el perro y con su criador o refugio. Observa cómo reacciona ante personas, ruidos y otros animales.",
+    tip2_h:"Presupuesta sus cuidados",tip2_p:"La comida, el veterinario, el aseo y el adiestramiento se suman. Los cachorros y las razas activas exigen más tiempo y dinero.",
+    tip3_h:"Adiestra desde el primer día",tip3_p:"Sesiones cortas y positivas crean confianza. Un perro cansado y bien adiestrado es un perro feliz, y también un dueño feliz.",
+    tip4_h:"Adopta, no compres",tip4_p:"Los refugios tienen perros maravillosos de muchas razas y mestizos. Pregunta por su historia y su temperamento.",
+    footer:"PawMatch — hecho para amantes de los perros, en todas partes. Las características varían de un perro a otro, así que conoce siempre al perro antes de decidir."},
+  fr:{nav_breeds:"Races",nav_quiz:"Trouver mon chien",nav_about:"À propos",nav_game:"Jeu de Noël",
+    hero_kicker:"Guide des races de chiens",hero_title:"Trouvez le chien qui correspond à votre vie",
+    hero_sub:"Découvrez huit races très différentes, du bouledogue français adapté aux appartements aux border collies débordants d'énergie, et répondez à un quiz d'une minute pour voir lequel serait le plus heureux sur votre canapé, dans votre jardin et dans votre quotidien.",
+    hero_cta_quiz:"Faire le quiz d'1 minute",hero_cta_browse:"Voir toutes les races",
+    stat_breeds:"races présentées",stat_langs:"langues",stat_questions:"questions au quiz",
+    quiz_kicker:"Le quiz",quiz_title:"Quelle race vous convient le mieux ?",
+    quiz_sub:"Répondez à cinq questions rapides sur votre logement et votre mode de vie. Nous comparons chaque race à vos réponses et affichons d'abord la meilleure correspondance.",
+    back:"Retour",next:"Suivant",restart:"Recommencer",see_results:"Voir mes résultats",
+    q_of:"Question {n} sur {total}",
+    breeds_kicker:"Rencontrez les races",breeds_title:"Huit chiens, huit modes de vie",
+    breeds_sub:"Recherchez par nom ou filtrez selon ce qui compte pour vous. Touchez une carte pour voir la fiche complète : énergie, mue, toilettage, sociabilité et facilité d'éducation.",
+    search_ph:"Rechercher des races…",
+    no_results:"Aucune race ne correspond à ces filtres. Essayez d'en retirer un ou de chercher autre chose.",
+    view_profile:"Voir la fiche complète",life:"ans",years_word:"ans",
+    size_small:"Petit",size_medium:"Moyen",size_large:"Grand",size_xl:"Très grand",
+    t_energy:"Niveau d'énergie",t_shedding:"Perte de poils",t_grooming:"Besoins en toilettage",t_friendliness:"Sociabilité",t_trainability:"Facilité d'éducation",t_apartment:"Adapté aux appartements",
+    origin:"Origine",lifespan:"Espérance de vie",about:"À propos de cette race",
+    f_apartment:"Adapté aux appartements",f_lowShedding:"Peu de perte de poils",f_family:"Idéal en famille",f_active:"Haute énergie",f_easyTrain:"Facile à éduquer",f_calm:"Calme et posé",f_lowGrooming:"Peu de toilettage",
+    your_match:"Votre meilleure correspondance",also_consider:"À envisager aussi",match:"{n}% de correspondance",open_profile:"Voir la fiche complète",
+    about_kicker:"Avant d'adopter",about_title:"Une bonne correspondance est un engagement de longue durée",
+    about_sub:"Un quiz est un point de départ, pas une garantie. Faites ces vérifications avant d'accueillir un chien chez vous.",
+    tip1_h:"Rencontrez-le en personne",tip1_p:"Passez du temps avec le chien et son éleveur ou son refuge. Observez ses réactions face aux gens, aux bruits et aux autres animaux.",
+    tip2_h:"Budgetez ses soins",tip2_p:"Nourriture, vétérinaire, toilettage et éducation : les frais s'accumulent. Les chiots et les races actives demandent plus de temps et d'argent.",
+    tip3_h:"Éduquez dès le premier jour",tip3_p:"De courtes séances positives créent la confiance. Un chien fatigué et bien éduqué est un chien heureux — et un maître heureux.",
+    tip4_h:"Adoptez, ne achetez pas",tip4_p:"Les refuges proposent de merveilleux chiens de toutes races et de croisés. Renseignez-vous sur leur histoire et leur caractère.",
+    footer:"PawMatch — fait pour les amoureux des chiens, partout. Le caractère varie d'un chien à l'autre : rencontrez toujours le chien avant de décider."},
+  de:{nav_breeds:"Rassen",nav_quiz:"Meinen Hund finden",nav_about:"Über uns",nav_game:"Weihnachtsspiel",
+    hero_kicker:"Hunde-Ratgeber",hero_title:"Finde den Hund, der zu deinem Leben passt",
+    hero_sub:"Lerne acht sehr unterschiedliche Rassen kennen – vom wohnungstauglichen Französischen Bulldoggen bis zum energiegeladenen Border Collie – und mache einen Ein-Minuten-Test, um zu sehen, welcher Hund auf deinem Sofa, in deinem Garten und in deinem Alltag am glücklichsten wäre.",
+    hero_cta_quiz:"1-Minuten-Test machen",hero_cta_browse:"Alle Rassen ansehen",
+    stat_breeds:"porträtierte Rassen",stat_langs:"Sprachen",stat_questions:"Testfragen",
+    quiz_kicker:"Der Test",quiz_title:"Welche Rasse passt am besten zu dir?",
+    quiz_sub:"Beantworte fünf kurze Fragen zu deinem Zuhause und Lebensstil. Wir vergleichen jede Rasse mit deinen Antworten und zeigen zuerst die beste Übereinstimmung.",
+    back:"Zurück",next:"Weiter",restart:"Von vorn beginnen",see_results:"Ergebnisse ansehen",
+    q_of:"Frage {n} von {total}",
+    breeds_kicker:"Die Rassen entdecken",breeds_title:"Acht Hunde, acht Lebensstile",
+    breeds_sub:"Suche nach Namen oder filtere nach dem, was dir wichtig ist. Tippe auf eine Karte für das vollständige Profil: Energie, Fellwechsel, Pflege, Freundlichkeit und Trainierbarkeit.",
+    search_ph:"Rassen suchen…",
+    no_results:"Keine Rasse passt zu diesen Filtern. Entferne einen Filter oder suche nach etwas anderem.",
+    view_profile:"Vollständiges Profil ansehen",life:"Jahre",years_word:"Jahre",
+    size_small:"Klein",size_medium:"Mittel",size_large:"Groß",size_xl:"Sehr groß",
+    t_energy:"Energieniveau",t_shedding:"Fellwechsel",t_grooming:"Pflegebedarf",t_friendliness:"Freundlichkeit",t_trainability:"Trainierbarkeit",t_apartment:"Wohnungstauglich",
+    origin:"Herkunft",lifespan:"Lebenserwartung",about:"Über diese Rasse",
+    f_apartment:"Wohnungstauglich",f_lowShedding:"Wenig Fellverlust",f_family:"Ideal für Familien",f_active:"Hohe Energie",f_easyTrain:"Leicht zu trainieren",f_calm:"Ruhig und gelassen",f_lowGrooming:"Wenig Pflege",
+    your_match:"Dein bester Treffer",also_consider:"Auch interessant",match:"{n}% Übereinstimmung",open_profile:"Vollständiges Profil ansehen",
+    about_kicker:"Vor der Adoption",about_title:"Eine gute Wahl ist ein langfristiges Versprechen",
+    about_sub:"Ein Test ist ein Ausgangspunkt, keine Garantie. Prüfe dies, bevor du einen Hund mit nach Hause nimmst.",
+    tip1_h:"Persönlich kennenlernen",tip1_p:"Verbringe Zeit mit dem Hund und seiner Züchterin oder seinem Tierheim. Beobachte, wie er auf Menschen, Geräusche und andere Tiere reagiert.",
+    tip2_h:"Pflege einkalkulieren",tip2_p:"Futter, Tierarzt, Pflege und Training summieren sich. Welpen und aktive Rassen brauchen mehr Zeit und Geld.",
+    tip3_h:"Ab dem ersten Tag trainieren",tip3_p:"Kurze, positive Trainingseinheiten schaffen Vertrauen. Ein müder, gut ausgebildeter Hund ist ein glücklicher Hund – und ein glücklicher Mensch.",
+    tip4_h:"Adoptieren statt kaufen",tip4_p:"Tierheime haben wunderbare Hunde vieler Rassen und Mischlinge. Erfrage Geschichte und Temperament.",
+    footer:"PawMatch – gemacht für Hundefreunde überall. Die Eigenschaften variieren von Hund zu Hund, also lerne den Hund immer persönlich kennen, bevor du dich entscheidest."},
+  zh:{nav_breeds:"品種",nav_quiz:"找到我的狗狗",nav_about:"關于我們",nav_game:"聖誕遊戲",
+    hero_kicker:"狗狗品種指南",hero_title:"找到最適合你生活的狗狗",
+    hero_sub:"認识八種截然不同的狗狗——從適合公寓的法国斗牛犬，到精力充沛的边境牧羊犬——並完成一個一分鐘小測驗，看看哪一種最適合你的沙發、院子和日常生活。",
+    hero_cta_quiz:"做一分鐘小測驗",hero_cta_browse:"浏覽所有品種",
+    stat_breeds:"個品種介紹",stat_langs:"種語言",stat_questions:"道測驗题",
+    quiz_kicker:"小測驗",quiz_title:"哪種狗狗最適合你？",
+    quiz_sub:"回答五個關于你家和生活方式的快速问题。我們會把每種狗狗与你的答案进行匹配，並優先顯示最適合你的那一種。",
+    back:"返回",next:"下一步",restart:"重新开始",see_results:"查看我的结果",
+    q_of:"第 {n} 题，共 {total} 题",
+    breeds_kicker:"認识狗狗",breeds_title:"八種狗狗，八種生活方式",
+    breeds_sub:"按名字搜索，或按你最在意的特点筛選。点擊任意卡片查看完整资料，包括精力、掉毛、護理需求、友善程度和服從性。",
+    search_ph:"搜索狗狗品種…",
+    no_results:"没有符合這些筛選条件的狗狗。試試取消某個筛選条件或換個關鍵词搜索。",
+    view_profile:"查看完整资料",life:"歲",years_word:"歲",
+    size_small:"小型",size_medium:"中型",size_large:"大型",size_xl:"超大型",
+    t_energy:"精力水平",t_shedding:"掉毛量",t_grooming:"護理需求",t_friendliness:"友善程度",t_trainability:"服從性 / 易訓練",t_apartment:"適合公寓",
+    origin:"原產地",lifespan:"壽命",about:"關于這個品種",
+    f_apartment:"適合公寓",f_lowShedding:"掉毛少",f_family:"適合家庭",f_active:"精力充沛",f_easyTrain:"容易訓練",f_calm:"溫順安靜",f_lowGrooming:"護理需求低",
+    your_match:"最適合你的狗狗",also_consider:"也可以考慮",match:"匹配度 {n}%",open_profile:"查看完整资料",
+    about_kicker:"领養之前",about_title:"好的選择是一份長久的承諾",
+    about_sub:"小測驗隻是起点，並非保證。在把狗狗帶回家之前，请先做以下幾項确認。",
+    tip1_h:"親自見面",tip1_p:"花时間陪狗狗待一會儿，見見它的飼養者或收容所。觀察它對人、噪音和其他动物的反應。",
+    tip2_h:"預算照護费用",tip2_p:"食物、獸醫、美容和訓練的开銷會不斷累積。幼犬和高精力品種需要更多时間和金錢。",
+    tip3_h:"從第一天开始訓練",tip3_p:"短时間、正向的訓練能建立信任。一隻累了又訓練有素的狗狗很快樂，主人也很快樂。",
+    tip4_h:"领養代替購买",tip4_p:"收容所裡有各品種和混血的精彩狗狗。事先詢问它們的背景和性格。",
+    footer:"PawMatch —— 為全世界的愛狗人士而做。每隻狗狗的性格各不相同，决定之前请先親自見見它。"}
+};
+
+const BREEDS = [
+  {id:"lab", emoji:"", hue:"linear-gradient(145deg,#FBE7D4,#E8A05C)", size:"large", lifeMin:10, lifeMax:12,
+   stats:{energy:4, shedding:4, grooming:2, friendliness:5, trainability:5, apartment:2},
+   profile:{space:2, energy:4, ease:5, grooming:2, social:5},
+   i18n:{
+    en:{name:"Labrador Retriever", origin:"Canada", desc:"The classic family dog: endlessly friendly, eager to please, and built for water and play. Labs need daily exercise and will happily trade a tennis ball for belly rubs."},
+    es:{name:"Labrador Retriever", origin:"Canadá", desc:"El clásico perro familiar: extremadamente sociable, deseoso de complacer y hecho para el agua y el juego. Los labradores necesitan ejercicio diario y encantados cambiarán una pelota de tenis por caricias en la barriga."},
+    fr:{name:"Labrador Retriever", origin:"Canada", desc:"Le classique chien de famille : infiniment sociable, désireux de plaire et fait pour l'eau et le jeu. Les labradors ont besoin d'exercice quotidien et troqueraient volontiers une balle de tennis contre des caresses sur le ventre."},
+    de:{name:"Labrador Retriever", origin:"Kanada", desc:"Der klassische Familienhund: endlos freundlich, gerne dienend und geschaffen für Wasser und Spiel. Labradors brauchen täglich Bewegung und tauschen eine Tennisball gegen Bauchkraulen nur zu gerne."},
+    zh:{name:"拉布拉多尋回犬", origin:"加拿大", desc:"經典的家庭犬：極其友善、渴望討主人歡心，天生適合玩水和游戲。拉布拉多每天需要運动，也很樂意用網球換來肚皮撓撓。"}}},
+  {id:"golden", emoji:"", hue:"linear-gradient(145deg,#FCE8C8,#E8B04B)", size:"large", lifeMin:10, lifeMax:12,
+   stats:{energy:4, shedding:4, grooming:3, friendliness:5, trainability:5, apartment:2},
+   profile:{space:2, energy:4, ease:5, grooming:3, social:5},
+   i18n:{
+    en:{name:"Golden Retriever", origin:"Scotland", desc:"Gentle, loyal, and famously patient with children. Goldens are wonderful companions who shine in active families — but their beautiful coat sheds year-round."},
+    es:{name:"Golden Retriever", origin:"Escocia", desc:"Suave, leal y famoso por su paciencia con los niños. Los golden son compañeros maravillosos para familias activas, aunque su hermoso pelaje muda durante todo el año."},
+    fr:{name:"Golden Retriever", origin:"Écosse", desc:"Doux, loyal et réputé pour sa patience avec les enfants. Les golden sont d'excellents compagnons pour les familles actives, mais leur beau pelage mue toute l'année."},
+    de:{name:"Golden Retriever", origin:"Schottland", desc:"Sanft, loyal und berühmt für seine Geduld mit Kindern. Goldens sind wunderbare Begleiter für aktive Familien – ihr wunderschönes Fell verliert aber das ganze Jahr Haare."},
+    zh:{name:"金毛尋回犬", origin:"蘇格兰", desc:"溫柔、忠誠，對孩子也非常耐心。金毛是活躍家庭的绝佳伴侶，但它們美丽的被毛全年都會掉毛。"}}},
+  {id:"frenchie", emoji:"", hue:"linear-gradient(145deg,#E9E4DA,#B7A98F)", size:"small", lifeMin:10, lifeMax:14,
+   stats:{energy:2, shedding:2, grooming:2, friendliness:4, trainability:3, apartment:5},
+   profile:{space:5, energy:2, ease:3, grooming:2, social:4},
+   i18n:{
+    en:{name:"French Bulldog", origin:"France", desc:"A compact, people-obsessed lap dog. Frenchies thrive in apartments and on sofas, but they are brachycephalic — sensitive to heat and heavy exertion."},
+    es:{name:"Bulldog Francés", origin:"Francia", desc:"Un perro de compañía compacto y completamente centrado en las personas. Los frenchies prosperan en pisos y sofás, pero son braquicéfalos: sensibles al calor y al esfuerzo intenso."},
+    fr:{name:"Bouledogue français", origin:"France", desc:"Un chien de compagnie compact et totalement tourné vers les humains. Les bouledogues français s'épanouissent dans les appartements et sur les canapés, mais ils sont brachycephales : sensibles à la chaleur et aux gros efforts."},
+    de:{name:"Französische Bulldogge", origin:"Frankreich", desc:"Ein kompakter Schoßhund, der völlig auf Menschen fixiert ist. Franzosen fühlen sich in Wohnungen und auf Sofas wohl, sind aber brachycephale: hitzeempfindlich und anfällig bei starker Belastung."},
+    zh:{name:"法国斗牛犬", origin:"法国", desc:"一隻緊凑、非常黏人的伴侶犬。法国斗牛犬在公寓和沙發上如鱼得水，但它們是短头犬，對高溫和劇烈運动比較敏感。"}}},
+  {id:"poodle", emoji:"", hue:"linear-gradient(145deg,#F3E8F5,#C9A8D8)", size:"medium", lifeMin:10, lifeMax:18,
+   stats:{energy:3, shedding:1, grooming:5, friendliness:4, trainability:5, apartment:4},
+   profile:{space:4, energy:3, ease:5, grooming:1, social:4},
+   i18n:{
+    en:{name:"Poodle", origin:"Germany / France", desc:"Brilliant, hypoallergenic, and low-shedding — but that curly coat demands regular professional grooming. Poodles come in toy, miniature, and standard sizes."},
+    es:{name:"Caniche (Poodle)", origin:"Alemania / Francia", desc:"Brillante, hipoalergénico y de muy poca muda, pero su pelaje rizado exige visitas frecuentes al peluquero. Existen en tamaño toy, miniatura y estándar."},
+    fr:{name:"Caniche", origin:"Allemagne / France", desc:"Brillant, hypoallergénique et presque sans perte de poils — mais son pelage bouclé exige un toilettage régulier chez le professionnel. Il existe en taille toy, miniature et standard."},
+    de:{name:"Pudel", origin:"Deutschland / Frankreich", desc:"Brillant, hypoallergen und fast ohne Fellverlust – aber sein lockiges Fell braucht regelmäßigen Profi-Schnitt. Pudel gibt es als Toy, Klein und Groß."},
+    zh:{name:"貴賓犬", origin:"德国 / 法国", desc:"聰明、过敏原低、掉毛少——但卷毛需要定期修剪。貴賓犬有玩具型、迷你型和标準型三種體型。"}}},
+  {id:"beagle", emoji:"", hue:"linear-gradient(145deg,#FBEFD9,#D9A45B)", size:"medium", lifeMin:12, lifeMax:15,
+   stats:{energy:3, shedding:3, grooming:4, friendliness:5, trainability:3, apartment:3},
+   profile:{space:3, energy:3, ease:3, grooming:4, social:5},
+   i18n:{
+    en:{name:"Beagle", origin:"England", desc:"A cheerful, scent-driven little hunter that loves everyone it meets. Beagles are affectionate and adaptable, though their baying bark can surprise neighbours."},
+    es:{name:"Beagle", origin:"Inglaterra", desc:"Un alegre cazador guiado por el olfato que adora a todo el mundo. Los beagles son cariñosos y adaptables, aunque su ladrido de caza puede sorprender a los vecinos."},
+    fr:{name:"Beagle", origin:"Angleterre", desc:"Un joyeux petit chasseur guidé par l'odorat qui adore tout le monde. Les beagles sont affectueux et adaptables, mais leur aboiement de chasse peut surprendre les voisins."},
+    de:{name:"Beagle", origin:"England", desc:"Ein fröhlicher, auf den Geruchssinn fixierter kleiner Jagdhund, der jeden liebt. Beagles sind anhänglich und anpassungsfähig, ihr Jagdbellen kann Nachbarn aber überraschen."},
+    zh:{name:"比格犬", origin:"英国", desc:"一隻活潑、依靠嗅觉狩猎的小猎犬，見到谁都喜歡。比格親人又適應力强，但它們洪亮的叫声可能會让鄰居吃一驚。"}}},
+  {id:"collie", emoji:"‍", hue:"linear-gradient(145deg,#E4E9EF,#9FB4C8)", size:"medium", lifeMin:12, lifeMax:15,
+   stats:{energy:5, shedding:4, grooming:3, friendliness:3, trainability:4, apartment:1},
+   profile:{space:1, energy:5, ease:3, grooming:3, social:3},
+   i18n:{
+    en:{name:"Border Collie", origin:"Scotland / England", desc:"The world's sharpest working dog. Border Collies need a job, long runs, and mental challenges every day — a bored collie will invent its own entertainment."},
+    es:{name:"Border Collie", origin:"Escocia / Inglaterra", desc:"El perro de trabajo más listo del mundo. Los border collies necesitan un trabajo, carreras largas y retos mentales a diario; un border aburrido inventará su propio entretenimiento."},
+    fr:{name:"Border Collie", origin:"Écosse / Angleterre", desc:"Le chien de travail le plus intelligent du monde. Les border collies ont besoin d'un travail, de longues courses et de défis mentaux chaque jour — un border ennuyé inventera son propre divertissement."},
+    de:{name:"Border Collie", origin:"Schottland / England", desc:"Der intelligenteste Arbeitshund der Welt. Border Collies brauchen täglich einen Job, lange Läufe und geistige Herausforderungen – ein gelangweiltes Collie erfindet sich sonst eigene Beschäftigung."},
+    zh:{name:"边境牧羊犬", origin:"蘇格兰 / 英格兰", desc:"世界上最聰明的牧羊犬。边境牧羊犬每天都需要工作、長距离奔跑和智力挑战，否則無聊时它們會自己發明消遣。"}}},
+  {id:"gsd", emoji:"", hue:"linear-gradient(145deg,#EDE6DA,#C2A878)", size:"large", lifeMin:9, lifeMax:13,
+   stats:{energy:4, shedding:4, grooming:3, friendliness:3, trainability:4, apartment:2},
+   profile:{space:2, energy:4, ease:2, grooming:3, social:3},
+   i18n:{
+    en:{name:"German Shepherd", origin:"Germany", desc:"Confident, loyal, and protective. German Shepherds excel at sport, service work, and guarding — but they need firm, consistent training and never want to be left alone for long."},
+    es:{name:"Pastor Alemán", origin:"Alemania", desc:"Seguro, leal y protector. Los pastores alemanes destacan en deporte, servicio y guarda, pero necesitan un adiestramiento firme y constante, y no quieren quedarse solos mucho tiempo."},
+    fr:{name:"Berger allemand", origin:"Allemagne", desc:"Confiant, loyal et protecteur. Les bergers allemands excellent dans le sport, le travail d'assistance et la garde, mais ils réclament une éducation ferme et constante et ne supportent pas d'être longtemps seuls."},
+    de:{name:"Deutscher Schäferhund", origin:"Deutschland", desc:"Selbstbewusst, loyal und wachsam. Deutsche Schäferhunde glänzen im Sport, im Dienst und als Hütehund, brauchen aber konsequentes Training und möchten nicht lange allein bleiben."},
+    zh:{name:"德国牧羊犬", origin:"德国", desc:"自信、忠誠、警惕性高。德国牧羊犬在運动、工作犬和護衛方面都很出色，但需要堅定一致的訓練，也不能長时間獨自待着。"}}},
+  {id:"shiba", emoji:"", hue:"linear-gradient(145deg,#FBE9D8,#D98E4A)", size:"medium", lifeMin:12, lifeMax:15,
+   stats:{energy:3, shedding:2, grooming:3, friendliness:2, trainability:2, apartment:4},
+   profile:{space:4, energy:3, ease:2, grooming:3, social:2},
+   i18n:{
+    en:{name:"Shiba Inu", origin:"Japan", desc:"Independent, dignified, and famously cat-like. Shibas are clean, moderately active, and apartment-friendly — but they are stubborn thinkers who respect only patient, consistent training."},
+    es:{name:"Shiba Inu", origin:"Japón", desc:"Independiente, digno y famoso por su comportamiento parecido al de un gato. Los shiba son limpios, moderadamente activos y aptos para pisos, pero son cabezotas que solo respetan un adiestramiento paciente y constante."},
+    fr:{name:"Shiba Inu", origin:"Japon", desc:"Indépendant, digne et réputé pour son comportement de chat. Les shiba sont propres, modérément actifs et adaptés aux appartements, mais ce sont des têtes de mule qui respectent seulement une éducation patiente et régulière."},
+    de:{name:"Shiba Inu", origin:"Japan", desc:"Unabhängig, würdevoll und berühmt für seine katzenhafte Art. Shibas sind sauber, moderat aktiv und wohnungstauglich, aber stur – sie respektieren nur geduldiges, konsequentes Training."},
+    zh:{name:"柴犬", origin:"日本", desc:"獨立、有尊严，還以像猫一樣的行為聞名。柴犬干净、精力適中、適合公寓，但它們固执聰明，隻服從耐心而一致的訓練。"}}}
+];
+
+const FILTERS = [
+  {key:"apartment", test:b=>b.stats.apartment>=4},
+  {key:"lowShedding", test:b=>b.stats.shedding<=2},
+  {key:"family", test:b=>b.stats.friendliness>=4},
+  {key:"active", test:b=>b.stats.energy>=4},
+  {key:"easyTrain", test:b=>b.stats.trainability>=4},
+  {key:"calm", test:b=>b.stats.energy<=2},
+  {key:"lowGrooming", test:b=>b.stats.grooming<=2}
+];
+
+const QUIZ = [
+  {dim:"space", i18n:{
+    en:{q:"Where will your dog live?", opts:[["A small apartment",5],["A house without a yard",3],["A house with a yard",1]]},
+    es:{q:"¿Dónde vivirá tu perro?", opts:[["En un piso pequeño",5],["En una casa sin jardín",3],["En una casa con jardín",1]]},
+    fr:{q:"Où vivra votre chien ?", opts:[["Dans un petit appartement",5],["Dans une maison sans jardin",3],["Dans une maison avec jardin",1]]},
+    de:{q:"Wo wird dein Hund leben?", opts:[["In einer kleinen Wohnung",5],["In einem Haus ohne Garten",3],["In einem Haus mit Garten",1]]},
+    zh:{q:"你的狗狗住在哪裡？", opts:[["小公寓",5],["没有院子的房子",3],["有院子的房子",1]]}}},
+  {dim:"energy", i18n:{
+    en:{q:"How active is your daily life?", opts:[["Mostly relaxing at home",1],["A daily walk or two",3],["Running, hiking, sports",5]]},
+    es:{q:"¿Qué tan activa es tu vida diaria?", opts:[["Mayormente en casa, relajándome",1],["Una o dos caminatas al día",3],["Correr, senderismo, deportes",5]]},
+    fr:{q:"Quelle est votre activité quotidienne ?", opts:[["Surtout repos à la maison",1],["Une ou deux promenades par jour",3],["Course, randonnée, sport",5]]},
+    de:{q:"Wie aktiv ist dein Alltag?", opts:[["Meist entspannt zu Hause",1],["Ein oder zwei Spaziergänge täglich",3],["Laufen, Wandern, Sport",5]]},
+    zh:{q:"你的日常生活有多活躍？", opts:[["大多时間在家休息",1],["每天散步一两次",3],["跑步、徒步、運动",5]]}}},
+  {dim:"ease", i18n:{
+    en:{q:"Have you owned a dog before?", opts:[["No — this would be my first",5],["Yes, a little experience",3],["Yes, I've had several dogs",1]]},
+    es:{q:"¿Has tenido un perro antes?", opts:[["No, sería mi primero",5],["Sí, un poco de experiencia",3],["Sí, he tenido varios perros",1]]},
+    fr:{q:"Avez-vous déjà eu un chien ?", opts:[["Non, ce serait mon premier",5],["Oui, un peu d'expérience",3],["Oui, j'en ai eu plusieurs",1]]},
+    de:{q:"Hast du schon einmal einen Hund gehabt?", opts:[["Nein, es wäre mein erster",5],["Ja, etwas Erfahrung",3],["Ja, ich hatte schon mehrere Hunde",1]]},
+    zh:{q:"你以前養过狗狗吗？", opts:[["没有，這會是我的第一隻",5],["有过一点經驗",3],["養过好幾隻了",1]]}}},
+  {dim:"grooming", i18n:{
+    en:{q:"How much grooming time can you give?", opts:[["As little as possible",1],["Some brushing now and then",3],["Happy to groom regularly",5]]},
+    es:{q:"¿Cuánto tiempo puedes dedicar al cuidado?", opts:[["Lo mínimo posible",1],["Un poco de cepillado de vez en cuando",3],["Me encanta cuidar a mi perro a diario",5]]},
+    fr:{q:"Combien de temps pouvez-vous consacrer au toilettage ?", opts:[["Le minimum possible",1],["Un peu de brossage de temps en temps",3],["J'aime bien prendre soin de mon chien régulièrement",5]]},
+    de:{q:"Wie viel Zeit hast du für die Pflege?", opts:[["So wenig wie möglich",1],["Gelegentliches Bürsten",3],["Gerne regelmäßig pflegen",5]]},
+    zh:{q:"你能花多少时間打理狗狗？", opts:[["越少越好",1],["偶尔刷刷毛",3],["很樂意經常打理",5]]}}},
+  {dim:"social", i18n:{
+    en:{q:"Who shares your home?", opts:[["Kids and other pets",5],["Just me or my partner",3],["An older, quieter household",2]]},
+    es:{q:"¿Quién más vive en tu casa?", opts:[["Niños y otras mascotas",5],["Solo yo o mi pareja",3],["Un hogar mayor y tranquilo",2]]},
+    fr:{q:"Qui partage votre foyer ?", opts:[["Des enfants et d'autres animaux",5],["Juste moi ou mon/ta partenaire",3],["Un foyer plus âgé et calme",2]]},
+    de:{q:"Wer lebt sonst noch bei dir?", opts:[["Kinder und andere Haustiere",5],["Nur ich oder mein Partner",3],["Ein älterer, ruhiger Haushalt",2]]},
+    zh:{q:"還有谁和你一起住？", opts:[["孩子和其他宠物",5],["隻有我或我的伴侶",3],["年紀較大、比較安靜的家庭",2]]}}}
+];
+
+/* ---------- State & helpers ---------- */
+let lang = "zh";
+try { lang = localStorage.getItem("pawmatch-lang") || "zh"; } catch(e) {}
+if (!I18N[lang]) lang = "en";
+let activeFilters = new Set();
+let searchQuery = "";
+let quizStep = 0, quizAnswers = {};
+
+const $ = s => document.querySelector(s);
+const t = key => (I18N[lang][key] ?? I18N.en[key] ?? key);
+const breedLoc = b => b.i18n[lang] || b.i18n.en;
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+/* ---------- i18n rendering ---------- */
+function applyI18n(){
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("#langSwitch button").forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.dataset.lang === lang ? "true" : "false");
+  });
+  renderChips(); renderGrid(); renderQuiz();
+}
+
+/* ---------- Chips & grid ---------- */
+function renderChips(){
+  const box = $("#chips");
+  box.innerHTML = "";
+  FILTERS.forEach(f => {
+    const btn = document.createElement("button");
+    btn.className = "chip"; btn.type = "button";
+    btn.textContent = t("f_" + f.key);
+    btn.setAttribute("aria-pressed", activeFilters.has(f.key) ? "true" : "false");
+    btn.addEventListener("click", () => {
+      activeFilters.has(f.key) ? activeFilters.delete(f.key) : activeFilters.add(f.key);
+      renderChips(); renderGrid();
+    });
+    box.appendChild(btn);
+  });
+}
+
+function visibleBreeds(){
+  const q = searchQuery.trim().toLowerCase();
+  return BREEDS.filter(b => {
+    const loc = breedLoc(b);
+    const hay = (loc.name + " " + loc.desc + " " + b.i18n.en.name + " " + b.i18n.en.desc + " " + loc.origin).toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    return FILTERS.every(f => !activeFilters.has(f.key) || f.test(b));
+  });
+}
+
+function barRow(label, value){
+  return `<div class="row"><span>${label}</span><div class="bar" role="img" aria-label="${label}: ${value} of 5"><i style="width:${value*20}%"></i></div></div>`;
+}
+
+function renderGrid(){
+  const grid = $("#grid");
+  const list = visibleBreeds();
+  $("#noResults").hidden = list.length > 0;
+  grid.innerHTML = list.map(b => {
+    const loc = breedLoc(b);
+    return `<article class="card">
+      <div class="card-art" style="background:${b.hue}"><span class="initial" aria-hidden="true">${INITIALS[b.id]}</span>
+        <span class="size">${t("size_" + b.size)}</span></div>
+      <div class="card-body">
+        <h3>${loc.name}</h3>
+        <p class="origin">${loc.origin} · ${b.lifeMin}–${b.lifeMax} ${t("years_word")}</p>
+        <p class="desc">${loc.desc}</p>
+        <div class="mini-bars">
+          ${barRow(t("t_energy"), b.stats.energy)}
+          ${barRow(t("t_shedding"), b.stats.shedding)}
+          ${barRow(t("t_trainability"), b.stats.trainability)}
+          ${barRow(t("t_friendliness"), b.stats.friendliness)}
+        </div>
+        <div class="card-foot"><button type="button" data-breed="${b.id}">${t("view_profile")}</button></div>
+      </div>
+    </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-breed]").forEach(btn => btn.addEventListener("click", () => openModal(btn.dataset.breed)));
+}
+
+/* ---------- Modal ---------- */
+function dots(v){ return "●".repeat(v) + "○".repeat(5 - v); }
+function openModal(id){
+  const b = BREEDS.find(x => x.id === id); if (!b) return;
+  const loc = breedLoc(b);
+  $("#modalArt").style.background = b.hue;
+  $("#modalArt").innerHTML = `<span class="initial" aria-hidden="true">${INITIALS[b.id]}</span><button class="modal-close" id="modalClose" aria-label="Close">✕</button>`;
+  $("#modalBody").innerHTML = `
+    <h3>${loc.name}</h3>
+    <p class="origin">${loc.origin} · ${t("size_" + b.size)} · ${t("lifespan")}: ${b.lifeMin}–${b.lifeMax} ${t("years_word")}</p>
+    <h4 style="margin:18px 0 8px">${t("about")}</h4>
+    <p style="color:var(--muted)">${loc.desc}</p>
+    <div class="stat-rows">
+      <div class="row"><span>${t("t_energy")}</span><span class="dots">${dots(b.stats.energy)}</span></div>
+      <div class="row"><span>${t("t_shedding")}</span><span class="dots">${dots(b.stats.shedding)}</span></div>
+      <div class="row"><span>${t("t_grooming")}</span><span class="dots">${dots(b.stats.grooming)}</span></div>
+      <div class="row"><span>${t("t_friendliness")}</span><span class="dots">${dots(b.stats.friendliness)}</span></div>
+      <div class="row"><span>${t("t_trainability")}</span><span class="dots">${dots(b.stats.trainability)}</span></div>
+      <div class="row"><span>${t("t_apartment")}</span><span class="dots">${dots(b.stats.apartment)}</span></div>
+    </div>
+    <button class="btn btn-primary" type="button" id="modalQuiz">${t("hero_cta_quiz")}</button>`;
+  $("#modalBackdrop").hidden = false;
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#modalQuiz").addEventListener("click", () => { closeModal(); document.getElementById("quiz").scrollIntoView({behavior:"smooth"}); });
+}
+function closeModal(){ $("#modalBackdrop").hidden = true; }
+$("#modalBackdrop").addEventListener("click", e => { if (e.target.id === "modalBackdrop") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* ---------- Quiz ---------- */
+function renderQuiz(){
+  const done = Object.keys(quizAnswers).length === QUIZ.length;
+  $("#quizResult").innerHTML = "";
+  if (done) { showResult(); return; }
+  const q = QUIZ[quizStep];
+  const loc = q.i18n[lang] || q.i18n.en;
+  $("#progressFill").style.width = ((quizStep) / QUIZ.length * 100) + "%";
+  $("#stepMeta").textContent = fill(t("q_of"), {n: quizStep + 1, total: QUIZ.length});
+  $("#qTitle").textContent = loc.q;
+  const box = $("#qOptions"); box.innerHTML = "";
+  loc.opts.forEach(([label, value]) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = label;
+    btn.addEventListener("click", () => {
+      quizAnswers[q.dim] = value;
+      if (quizStep < QUIZ.length - 1) { quizStep++; renderQuiz(); }
+      else { renderQuiz(); }
+    });
+    box.appendChild(btn);
+  });
+  $("#qBack").hidden = quizStep === 0;
+  $("#qNext").hidden = true;
+  $("#qRestart").hidden = true;
+}
+function matchScore(b){
+  let dist = 0;
+  for (const dim of Object.keys(b.profile)) {
+    const ans = quizAnswers[dim];
+    if (ans != null) dist += Math.pow(b.profile[dim] - ans, 2);
+  }
+  return Math.max(48, Math.round(100 - dist * 6));
+}
+function showResult(){
+  $("#progressFill").style.width = "100%";
+  $("#stepMeta").textContent = "";
+  $("#qTitle").textContent = t("your_match");
+  $("#qOptions").innerHTML = "";
+  $("#qBack").hidden = true; $("#qNext").hidden = true; $("#qRestart").hidden = false;
+  const ranked = BREEDS.map(b => ({b, score: matchScore(b)})).sort((a, c) => c.score - a.score);
+  const top = ranked[0], alts = ranked.slice(1, 3);
+  const loc = breedLoc(top.b);
+  $("#quizResult").innerHTML = `
+    <div class="result-card">
+      <span class="big" aria-hidden="true">${INITIALS[top.b.id]}</span>
+      <div style="flex:1;min-width:0">
+        <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:1.4rem">${loc.name}</strong>
+        <span class="match-badge">${fill(t("match"), {n: top.score})}</span></p>
+        <p style="color:var(--muted);margin-top:6px">${loc.desc}</p>
+        <p style="margin-top:12px"><button class="btn btn-primary" type="button" id="resultOpen">${t("open_profile")}</button></p>
+      </div>
+    </div>
+    <p style="margin:18px 0 8px;font-weight:700">${t("also_consider")}</p>
+    <div class="alt-row">${alts.map(({b, score}) =>
+      `<button class="alt-chip" type="button" data-alt="${b.id}">${breedLoc(b).name} · ${fill(t("match"), {n: score})}</button>`).join("")}</div>`;
+  $("#resultOpen").addEventListener("click", () => openModal(top.b.id));
+  $("#quizResult").querySelectorAll("[data-alt]").forEach(btn => btn.addEventListener("click", () => openModal(btn.dataset.alt)));
+}
+$("#qBack").addEventListener("click", () => { if (quizStep > 0) { quizStep--; renderQuiz(); } });
+$("#qRestart").addEventListener("click", () => { quizStep = 0; quizAnswers = {}; renderQuiz(); });
+
+/* ---------- Chrome: language, theme, search ---------- */
+const switchBox = $("#langSwitch");
+LANGS.forEach(l => {
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.dataset.lang = l.code; btn.textContent = l.label;
+  btn.addEventListener("click", () => {
+    lang = l.code;
+    try { localStorage.setItem("pawmatch-lang", lang); } catch(e) {}
+    applyI18n();
+  });
+  switchBox.appendChild(btn);
+});
+$("#themeBtn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const isDark = root.dataset.theme === "dark" ||
+    (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  root.dataset.theme = isDark ? "light" : "dark";
+  $("#themeBtn").textContent = isDark ? "" : "";
+});
+$("#searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderGrid(); });
+
+applyI18n();
+</script>
+</body>
+</html>
